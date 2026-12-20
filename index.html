@@ -45,16 +45,23 @@ body{font:300 17px/1.65 var(--sans);color:var(--ink);background:var(--deep);-web
 /* ---------- layout ---------- */
 .wrap{max-width:980px;margin:0 auto;padding:0 24px}
 .hero{min-height:92vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-top:72px;padding-bottom:72px}
-.kicker{display:inline-block;font-size:14px;font-weight:400;letter-spacing:.04em;color:var(--soft);
-  padding:7px 16px;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9);
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,90,120,.08)}
+.kicker{font-size:12px;font-weight:400;letter-spacing:.18em;text-transform:uppercase;color:rgba(11,58,74,.5)}
+@media (max-width:520px){.kicker>span{display:block}.kicker .sep{display:none}}
+.kicker .hl{color:rgba(0,149,182,.85);font-weight:500}
 h1{margin:30px 0 18px;font-weight:700;font-size:clamp(60px,15vw,148px);line-height:1;letter-spacing:-.035em;
   background:linear-gradient(180deg,#9be6f3 0%,#2fc0dc 46%,var(--bondi) 52%,#00789a 78%,#1aa7c6 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 1px 0 rgba(255,255,255,.95)) drop-shadow(0 10px 18px rgba(0,90,120,.22))}
 h1 .not{font-weight:300;font-style:italic}
 .tagline{font-size:clamp(20px,3.6vw,28px);font-weight:300;line-height:1.35;max-width:24ch;color:var(--ink)}
-.cta{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:40px}
+.cta{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:40px}
+.tally{font-size:14px;color:var(--ink);opacity:.8;min-height:1.6em}
+.tally b{font-weight:600;color:var(--deep)}
+.pop{position:absolute;left:50%;top:0;font:600 20px/1 var(--sans);color:#fff;text-shadow:0 1px 2px rgba(0,90,120,.45);pointer-events:none;
+  padding:10px;border-radius:50%;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.8) 0 10%,rgba(255,255,255,.18) 40%,rgba(127,216,232,.35) 100%);
+  box-shadow:inset 0 0 6px rgba(255,255,255,.7);animation:pop 1.6s ease-out forwards}
+@keyframes pop{from{transform:translate(-50%,0) scale(.6);opacity:0}15%{opacity:1}to{transform:translate(calc(-50% + var(--dx)),-130px) scale(1.05);opacity:0}}
+button.jelly{border:0;cursor:pointer;font:500 17px/1 var(--sans);padding:15px 38px}
 
 /* jelly pill buttons */
 .jelly{position:relative;display:inline-block;padding:13px 30px;border-radius:999px;font:500 16px/1 var(--sans);letter-spacing:.01em;text-decoration:none;color:#fff;
@@ -98,6 +105,7 @@ section.wrap{padding-top:40px;padding-bottom:40px}
 .log p{color:var(--soft);max-width:52ch}
 .soon{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:#0b7d98;
   padding:6px 14px;border-radius:999px;background:rgba(127,216,232,.35);border:1px solid rgba(255,255,255,.9)}
+.log .count{font-size:14px;color:var(--bondi);font-weight:500}
 .soon i{width:8px;height:8px;border-radius:50%;background:var(--tang);box-shadow:0 0 0 3px rgba(255,138,61,.25)}
 
 footer.wrap{padding-top:72px;padding-bottom:48px;text-align:center;color:rgba(255,255,255,.85);font-size:13px;line-height:1.8;text-shadow:0 1px 2px rgba(0,50,70,.3)}
@@ -145,12 +153,12 @@ footer strong{font-weight:500;color:#fff}
 </div>
 
 <header class="wrap hero">
-  <span class="kicker">A cooperative RL project · a New Year's resolution for 2026 → 2027</span>
+  <span class="kicker"><span>a cooperative RL project</span><span class="sep"> · </span><span>resolution 202<span class="hl">6</span>–2<span class="hl">7</span></span></span>
   <h1><span class="not">not</span>GTA67</h1>
   <p class="tagline">A real-life game where the only quest is showing up.</p>
   <div class="cta">
-    <a class="jelly tang" href="#how"><span>How it works</span></a>
-    <a class="jelly aqua" href="#log"><span>Quest log</span></a>
+    <button class="jelly tang" id="showup" type="button"><span>Show up</span></button>
+    <p class="tally" id="tally" aria-live="polite">Press it. That's the whole game.</p>
   </div>
 </header>
 
@@ -180,6 +188,7 @@ footer strong{font-weight:500;color:#fff}
       <span class="soon"><i></i>Coming soon</span>
       <h2><b>Quest log</b></h2>
       <p>Progress, patch notes and graduated habits will land here once the season starts.</p>
+      <p class="count" id="count">Season 26–27 starts at the turn of the year.</p>
     </div>
   </section>
 </main>
@@ -189,5 +198,21 @@ footer strong{font-weight:500;color:#fff}
   <div>Parody. Not affiliated with Rockstar Games or Take-Two Interactive.</div>
 </footer>
 
+<script>
+(function(){
+  var b=document.getElementById('showup'),t=document.getElementById('tally'),n=0;
+  var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  b.addEventListener('click',function(){
+    n++;
+    t.innerHTML='Showed up <b>'+n+'×</b> · <b>+'+(67*n)+'</b>';
+    if(still)return;
+    var p=document.createElement('span');p.className='pop';p.textContent='+67';
+    p.style.setProperty('--dx',(Math.random()*80-40).toFixed(0)+'px');
+    b.parentNode.appendChild(p);setTimeout(function(){p.remove()},1700);
+  });
+  var c=document.getElementById('count'),start=new Date(2027,0,1),d=Math.ceil((start-new Date())/864e5);
+  c.textContent=d>1?'Season 26–27 starts in '+d+' days.':d===1?'Season 26–27 starts tomorrow.':'Season 26–27 is live.';
+})();
+</script>
 </body>
 </html>
