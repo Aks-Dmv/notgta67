@@ -2,6 +2,8 @@
 
 **A real-life game where the only quest is showing up.**
 
+A cooperative RL project, started as a New Year's resolution for 2026 → 2027.
+
 notGTA67 is a parody that flips the open-world crime game formula: instead of being rewarded for chaos, you're rewarded for showing up. An AI harness nudges me to go do real things in the real world, scored by a reward function that the AI and I share and tune together, close in spirit to cooperative inverse reinforcement learning (CIRL).
 
 Live at **[notgta67.com](https://notgta67.com)**.
@@ -15,7 +17,7 @@ Live at **[notgta67.com](https://notgta67.com)**.
 
 ## The name
 
-- **6→7:** the game starts as 2026 turns into 2027 (Season 26→27).
+- **6→7:** it began as a New Year's resolution for 2026 → 2027 (Season 26→27).
 - **"6 7":** the meme from Skrilla's "Doot Doot (6 7)", which is on the GTA VI soundtrack.
 - **not:** it's a parody, and it's not that game.
 
