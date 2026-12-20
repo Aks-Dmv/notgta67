@@ -2,7 +2,7 @@
 
 **A real-life game where the only quest is showing up.**
 
-A cooperative RL project, started as a New Year's resolution for 2026 → 2027.
+A cooperative RL project that began as a New Year's resolution for 2026–7.
 
 notGTA67 is a parody that flips the open-world crime game formula: instead of being rewarded for chaos, you're rewarded for showing up. An AI harness nudges me to go do real things in the real world, scored by a reward function that the AI and I share and tune together, close in spirit to cooperative inverse reinforcement learning (CIRL).
 
