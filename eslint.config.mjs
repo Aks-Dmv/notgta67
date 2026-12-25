@@ -1,5 +1,5 @@
 export default [{
-  files: ['bay.js'],
+  files: ['bay.js','studio.js'],
   languageOptions: { globals: {window:'readonly',document:'readonly'} },
   rules: {
     'no-undef':'error', 'no-unused-vars':'error', 'no-unreachable':'error',

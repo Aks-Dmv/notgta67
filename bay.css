@@ -1,16 +1,13 @@
 *{box-sizing:border-box}
-body{margin:0;background:#18798a;color:#fff5cd;font: bold 16px monospace;text-align:center}
-main{position:relative;height:360vh;height:360svh;overflow:hidden}
-#shore{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(175deg,transparent 0 39px,#ffffff09 40px 43px)}
-svg{position:absolute;display:block;shape-rendering:crispEdges}
-header,footer{position:absolute;z-index:2;left:50%;transform:translateX(-50%);width:max-content;background:#192c41;padding:14px 22px;box-shadow:0 5px #101e32}
-header{top:6svh}h1{font:italic 900 clamp(32px,6vw,56px)/1 system-ui;margin:6px 0 12px;letter-spacing:-2px}
-small,a{color:#ffc56a}footer{bottom:5svh}
-#captain{position:fixed;z-index:3;width:44px;height:56px;pointer-events:none;transform:translate(-50%,-90%)}
-#captain svg{width:100%;height:100%}
-button{position:absolute;transform:translate(-50%,-50%);width:min(39vw,235px);border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer}
-button svg{position:static;width:100%;margin:auto}
-strong,span{display:block;background:#192c41;box-shadow:0 4px #101e32;padding:9px 5px;font-size:clamp(12px,2vw,16px)}
-strong{color:#ffce72}span{font-weight:400;line-height:1.3;padding-top:0}
-button:hover strong,button:focus strong{color:white}
-#shore svg{width:100%;height:100%}
+body{margin:0;background:#166e82;color:#fff4d4;font:bold 16px monospace}
+canvas{display:block;width:100%;height:100vh;height:100dvh;touch-action:none;image-rendering:pixelated;cursor:grab}
+canvas:active{cursor:grabbing}
+body{overscroll-behavior:none}
+header,nav{position:fixed;left:50%;transform:translateX(-50%);width:max-content;text-align:center}
+header{top:4%;pointer-events:none;background:#192c41;padding:10px 24px;box-shadow:0 4px #102236}
+small{color:#ffca74;letter-spacing:2px}
+h1{font:italic 900 32px/1 system-ui;letter-spacing:-1px;margin:4px 0}
+nav{bottom:6%}
+button,a{font:inherit;background:#ffcd79;color:#182e43;padding:14px;border:0;border-radius:6px;box-shadow:0 4px #ae6249;cursor:pointer}
+#back{background:#fff4d4}
+button:hover,a:hover{background:white}
