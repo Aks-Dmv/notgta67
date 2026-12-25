@@ -26,7 +26,8 @@ body{font:300 17px/1.65 var(--sans);color:var(--ink);background:var(--deep);-web
   background:linear-gradient(180deg,#f7fdff 0%,#e3f6fb 40%,#bfeaf3 100%)}
 .hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:clamp(48px,9vh,96px);padding-bottom:12px;position:relative;z-index:2}
 .since{font-size:clamp(14px,2.6vw,17px);font-weight:400;color:var(--soft);margin:-2px 0 14px;letter-spacing:.01em}
-.since .year{white-space:nowrap}
+.since .year{white-space:nowrap;color:inherit;text-decoration:none}
+.since .year:hover,.since .year:focus-visible{text-decoration:underline dotted;text-underline-offset:.34em}
 .since .six,.since .seven{position:relative;font-weight:600}
 .since .seven{top:-.2em}
 .since .six::after,.since .seven::after{content:"";position:absolute;left:50%;bottom:-.14em;width:.62em;height:.21em;background:var(--tang);clip-path:polygon(0 0,20% 0,20% 33%,80% 33%,80% 0,100% 0,100% 66%,75% 66%,75% 100%,25% 100%,25% 66%,0 66%);transform:translateX(-50%)}
@@ -186,7 +187,7 @@ footer strong{font-weight:500;color:#fff}
 <div class="surface">
   <header class="wrap hero">
     <h1><span class="not">not</span>GTA<span class="num">67</span></h1>
-    <p class="since">A cooperative RL project that began as a New Year's resolution for <span class="year">202<span class="six">6</span>–<span class="seven">7</span></span>.</p>
+    <p class="since">A cooperative RL project that began as a New Year's resolution for <a class="year" href="https://www.instagram.com/p/DhFMJRyv2zI/" target="_blank" rel="noopener noreferrer" title="Guinea pig meme by @ggung_ggoing_som on Instagram" aria-label="2026 to 2027, guinea pig meme by @ggung_ggoing_som on Instagram, opens in a new tab">202<span class="six">6</span>–<span class="seven">7</span></a>.</p>
     <p class="tagline">A real-life game where the only quest is showing up.</p>
     <div class="cta">
       <a href="play.html" style="display:block;color:inherit;font-weight:900;margin-bottom:1rem">Play Bandit Bay ↗</a>
