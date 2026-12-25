@@ -23,7 +23,7 @@ Live at **[notgta67.com](https://notgta67.com)**.
 
 ## This repo
 
-The original [landing page](index.html) links to [Bandit Bay](play.html), a small canvas walk ending at [Muse FM](studio.html). The station uses browser speech for one scripted dispatch. The personal journal, live agents and cooperative learning are design goals.
+[Bandit Bay](index.html) opens directly at the site root. Scroll south to the outdoor [Open Freq](index.html#radio) booth. The Daily Loot starts on approach using browser speech. Tap the DJ to stop or replay. The personal journal, live agents and cooperative learning are design goals.
 
 See [AGENTS.md](AGENTS.md) for the handoff and [build notes](handoff/01-state.md) for local testing. The public site uses GitHub Pages with a custom domain (`CNAME`).
 

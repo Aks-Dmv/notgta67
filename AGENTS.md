@@ -1,5 +1,11 @@
 # Start here · notGTA67
 
+## Current build on bandits-v0.1
+
+The current build supersedes the old walkthrough below. Start at index.html. Native vertical scrolling moves the Captain south from the guinea pig intro island to Open Freq, an outdoor DJ playing The Daily Loot. No turn or navigation buttons. The linked 2026 and raised 7 end the sentence over the paws. Keep the HTML text accessible. The Captain is drawn independently in bay.js. Intro and island scenery are still composite PNGs. studio.js handles proximity and speech. play.html and studio.html redirect old URLs. Verify desktop and narrow phone views, both scroll directions, reduced motion and the tap fallback for blocked speech. Keep public content fictional.
+
+## Historical handoff
+
 Handoff from 25 December 2026. Read [current state](handoff/01-state.md) first. Run `git status -sb` and `git log -6 --oneline` before changing anything. The working implementation is on **bandits-v0.1**. A different checkout of main may have only the landing page. Trust the files and the latest user instruction over this snapshot.
 
 **The game that slowly becomes your autobiography.** The tiny public demo tests whether moving around a pixel island feels natural. A visitor should discover a turn, walk into Muse FM and smile. The larger idea is a private playable journal where people and AI companions cooperate on goals the player chooses.
