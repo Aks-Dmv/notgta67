@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bandit Bay • notGTA67</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111529;color:#fff5dc;font:16px system-ui;min-height:100svh;display:grid;place-items:center}
+main{width:min(900px,96vw);padding:16px 0}header,footer,section{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:14px}strong{font:bold italic 26px system-ui;letter-spacing:-1px}b,small{color:#ffbf65}small,footer,output{font:bold 13px monospace}output{color:#6bffcc}
+canvas{display:block;width:100%;image-rendering:pixelated;cursor:crosshair;border-radius:12px 12px 0 0}
+section{padding:20px;background:#232a48;border-radius:0 0 12px 12px;border-bottom:4px solid #353d60}article{flex:1 1 300px}p{margin:6px 0;line-height:1.45}
+button{background:#ffbd65;color:#171731;border:none;border-bottom:4px solid #bb664c;font:bold 15px system-ui;padding:12px 16px;border-radius:8px;cursor:pointer}button:hover{background:#ffe09b}nav{display:flex;flex-wrap:wrap;gap:6px}footer{margin-top:14px;color:#babfdf}a{color:inherit}
+</style>
+<main><header><strong>notGTA<b>67</b></strong><small>BANDIT BAY / 0.1</small><output></output></header>
+<canvas width="400" height="234" aria-label="Bandit Bay. Tap a building or use arrow keys to explore."></canvas>
+<section aria-live="polite"><article><small id="who"></small><p></p></article><nav></nav></section>
+<footer><span>Tap a landmark · Arrow keys to walk</span><a href="index.html">Home</a></footer><p id="notice"></p></main>
+<script>
+const $=s=>document.querySelector(s), c=$('canvas'),g=c.getContext('2d')
+const sites=[[67,128,'MUSE FM','#ff7895'],[200,128,'HIDEOUT','#6bffcc'],[333,128,'WORKSHOP','#ffc36c']]
+const day=new Date().toDateString()
+let state={},x=200,y=164,target=[x,y],active=-1,station=0
+try{state=JSON.parse(localStorage.banditBay||'{}')}catch{}
+function save(){
+ try{localStorage.banditBay=JSON.stringify(state)}catch{$('#notice').textContent='Storage unavailable. Progress lasts this session.'}
+ $('output').textContent=(state.xp||0)+' XP'
+}
+save()
+function panel(name,line,actions){
+ $('#who').textContent=name;$('article p').textContent=line;$('nav').replaceChildren()
+ for(const [label,action] of Object.entries(actions)){
+ const button=document.createElement('button');button.textContent=label;button.onclick=action;$('nav').append(button)}
+}
+function go(i){target=[sites[i][0],145];active=-1}
+function visit(i){
+ active=i
+ const done=state.done===day
+ if(i===1)panel('QWEN / QUARTERMASTER',done?'Good to have you back, Captain. Muse is on air.':'Bandits been busy. Muse has a tape for you. Head to the workshop to pick up today’s job.',done?{'Visit Muse':()=>go(0)}:{'To the workshop':()=>go(2)})
+ if(i===2){
+ if(done)return panel('CODEX / WORKSHOP','Antenna installed. +67 XP banked today. The whole bay can hear Muse now.',{'Tune in':()=>go(0)})
+ if(!state.started)return panel('CODEX / SIDE QUEST','Signal check · Step away for a five-minute walk or movement break. Come back and confirm to raise the antenna.',{'Accept quest':()=>{state.started=true;save();visit(2)}})
+ panel('CODEX / SIGNAL CHECK','Did you finish your five-minute break? Your word is good here, Captain.',{'I did it · +67 XP':()=>{if(state.done===day)return;state.done=day;state.started=false;state.xp=(state.xp||0)+67;save();visit(2)}})
+ }
+ if(i===0){
+ if(!done)return panel('MUSE / OFF AIR','You’re early, Captain. Codex still owes me an antenna.',{'Find Codex':()=>go(2)})
+ const [name,line]=[['MUSE FM • 67.0','Bandits been busy! The captain left the building for five whole minutes. Witnesses are calling it a promising start.'],['FRONTIER RADIO','Today’s experiment. Tomorrow, take your walk before checking messages. See if the first hour feels different.'],['BANDIT BUSINESS','Quarterly report. One antenna, zero revenue, and a captain with '+state.xp+' experience points. Investors remain confused.']][station]
+ panel(name,line,{'Play voice':()=>{
+ if(!window.speechSynthesis)return $('#notice').textContent='Voice unavailable. Read the transcript above.'
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(line);u.lang='en-US';u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')$('#notice').textContent='Voice unavailable. Read the transcript above.'};speechSynthesis.speak(u)
+ },'Next station':()=>{window.speechSynthesis?.cancel();station=(station+1)%3;visit(0)}})
+ }
+}
+visit(1)
+function rect(a,b,w,h,color){g.fillStyle=color;g.fillRect(Math.round(a),Math.round(b),w,h)}
+const ink='#201e40'
+function person(a,b,color){
+ rect(a-6,b,13,3,ink);rect(a-4,b-6,3,7,ink);rect(a+2,b-6,3,7,ink);rect(a-5,b-12,11,8,color);rect(a-4,b-19,9,8,'#bf7556');rect(a-5,b-21,11,5,ink);rect(a-5,b-18,13,2,color);rect(a+2,b-15,2,2,ink)
+}
+function draw(t){
+ let dx=target[0]-x,dy=target[1]-y,d=Math.hypot(dx,dy)
+ if(d>0){x+=dx/Math.max(d,1);y+=dy/Math.max(d,1)}
+ if(d<=1)sites.forEach(([a],i)=>{if(Math.abs(a-x)<17&&y<157&&active!==i)visit(i)})
+ const sky=g.createLinearGradient(0,0,0,105);sky.addColorStop(0,'#604996');sky.addColorStop(.55,'#f27a91');sky.addColorStop(1,'#ffca78')
+ rect(0,0,400,120,sky)
+ for(let j=-24;j<25;j++){let w=Math.floor(Math.sqrt(576-j*j));if(j<5||j%5)rect(260-w,42+j,w*2,1,'#ffe296')}
+ for(let j=0;j<40;j++){let h=12+j*37%41;rect(j*11,83-h,10,h,'#714779');for(let k=0;k<h-4;k+=7)rect(j*11+3,86-h+k,3,2,'#ee9984')}
+ rect(0,82,400,120,'#39395b');rect(0,128,400,15,'#756483');rect(0,143,400,3,'#ed9a86')
+ for(let j=0;j<400;j+=23)rect(j,165,13,2,'#ffcd86')
+ rect(0,187,400,12,'#906781');rect(0,197,400,37,'#304573')
+ for(let j=0;j<85;j++)rect((j*73+t/160)%400,200+j*17%34,3+j%13,1,j%4?'#507da1':'#ef998e')
+ sites.forEach(([a,b,name,col],i)=>{
+ rect(a-45,76,90,52,ink);rect(a-42,80,84,45,'#514169');rect(a-47,74,94,4,col)
+ for(let k=-1;k<=1;k+=2){rect(a+k*28-9,101,18,18,ink);for(let l=0;l<3;l++)rect(a+k*28-7+l*5,103,4,13,col)}
+ rect(a-9,100,18,28,ink);rect(a-7,102,14,26,'#895477');rect(a+3,114,2,2,col)
+ rect(a-39,81,78,16,ink);g.fillStyle=col;g.font='bold 11px monospace';g.textAlign='center';g.fillText(name,a,93)
+ person(a+19,136,col)
+ if(i===2&&state.done!==day){for(let l=0;l<4;l++)rect(a-51+l*32,62,3,70,'#de8651');rect(a-52,65,101,4,'#ffca68')}
+ else{rect(a-25,46,3,28,ink);rect(a-34,53,21,2,ink);rect(a-26,44,5,4,col)}
+ if(i===(state.done===day?0:2)){g.fillStyle='#fff4ad';g.font='bold 19px monospace';g.fillText('!',a,60+Math.sin(t/260)*3)}
+ })
+ person(x,y,'#fff7dc');rect(x-4,y-27,9,2,'white');rect(x-2,y-25,5,2,'white')
+ requestAnimationFrame(draw)
+}
+c.onclick=e=>{const r=c.getBoundingClientRect(),a=(e.clientX-r.left)*400/r.width,b=(e.clientY-r.top)*234/r.height
+ if(b<145)go(Math.min(2,Math.floor(a/133.34)));else target=[a,Math.min(b,192)]}
+onkeydown=e=>{const v={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key];if(v){e.preventDefault();target=[Math.max(7,Math.min(393,x+v[0])),Math.max(143,Math.min(192,y+v[1]))]}}
+requestAnimationFrame(draw)
+</script></html>
