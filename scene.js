@@ -36,14 +36,13 @@ function populate(root, patches, objects) {
     for (const patch of patches)
         void terrain(root, patch);
     for (const [id, [name, x, y]] of Object.entries(objects)) {
-        const img = new Image();
-        img.alt = '';
-        img.dataset.sprite = id;
-        img.className = 'sprite';
-        img.src = 'art/cells/' + name + '.png';
+        const sprite = document.createElement('div');
+        sprite.dataset.sprite = id;
+        sprite.className = 'sprite';
+        sprite.style.backgroundImage = 'url("art/cells/' + name + '.png")';
         const [w, h] = footprints[name];
-        place(img, x, y, w, h);
-        root.append(img);
+        place(sprite, x, y, w, h);
+        root.append(sprite);
     }
 }
 export function buildScene() {
