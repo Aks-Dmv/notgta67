@@ -11,12 +11,14 @@ const count = finish - start;
 const walk = new Walk(count);
 const maxStride = new URLSearchParams(location.search).get('stride') === '1.33' ? 4 / 3 : undefined;
 const gait = new Gait(maxStride);
-let frame = 0, last = 0;
+let frame = 0, last = 0, back = false;
 function render(seconds = 0) {
     main.style.setProperty('--travel', String(walk.position));
     main.dataset.step = String(walk.cell);
-    const { step, bob } = gait.advance(seconds, Math.abs(walk.velocity), walk.position);
-    draw(step, walk.direction < 0, bob);
+    const { step, bob, arm, settle } = gait.advance(seconds, Math.abs(walk.velocity), walk.position, walk.target);
+    if (walk.direction)
+        back = walk.direction < 0;
+    draw(step, back, bob, arm, settle);
 }
 function tick(now) {
     const before = walk.cell;

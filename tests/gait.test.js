@@ -12,7 +12,7 @@ for(const cap of [4/3,1.5])for(const hz of [30,60,120]){
       const steps=[];
       for(let frame=0;frame<hz*2 && walk.moving;frame++){
         walk.advance(1000/hz);
-        const {step,bob}=gait.advance(1/hz,Math.abs(walk.velocity),walk.position);
+        const {step,bob}=gait.advance(1/hz,Math.abs(walk.velocity),walk.position,walk.target);
         if(step && previous!==step)steps.push(step);
         previous=step;
         peak=Math.max(peak,bob);
@@ -32,5 +32,27 @@ test('faster feet do not speed up the upper body',()=>{
     assert.ok(Math.abs(a.bob-3*b.bob)<1e-10);
     assert.ok(b.bob<=a.bob);
   }
-  assert.deepEqual(sprint.advance(0,0,0),{step:0,bob:0});
+  assert.deepEqual(sprint.advance(0,0,0),{step:0,bob:0,arm:0,settle:0});
 });
+
+for(const hz of [30,60,120])for(const direction of [1,-1]){
+  test('arms swing through half reach and settle before the boots '+hz+' Hz '+direction,()=>{
+    const walk=new Walk(4),gait=new Gait();
+    const start=direction===1?0:1;
+    walk.scrollTo(start);
+    walk.advance(Infinity);
+    gait.advance(0,0,start,start);
+    walk.scrollTo(start+direction);
+    const poses=[];
+    let drift=1;
+    for(let i=0;i<hz && walk.moving;i++){
+      walk.advance(1000/hz);
+      const {step,arm}=gait.advance(1/hz,Math.abs(walk.velocity),walk.position,walk.target);
+      if(step){
+        if(poses.at(-1)!==arm)poses.push(arm);
+      }else if(poses.length && drift===1)drift=Math.abs(walk.target-walk.position);
+    }
+    assert.deepEqual(poses,[.5,1,.5,0]);
+    assert.ok(drift<=.012);
+  });
+}

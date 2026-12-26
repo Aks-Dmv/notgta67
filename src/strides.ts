@@ -21,8 +21,8 @@ function replay(now:number){
     if(frame===0){walk=new Walk(4);walk.scrollTo(4)}
     walk.advance(1000/60);
     for(const {ctx,gait} of views){
-      const {step,bob}=gait.advance(1/60,Math.abs(walk.velocity),walk.position);
-      draw(step,false,bob);
+      const {step,bob,arm,settle}=gait.advance(1/60,Math.abs(walk.velocity),walk.position,walk.target);
+      draw(step,false,bob,arm,settle);
       ctx.clearRect(0,0,300,300);
       ctx.canvas.style.backgroundPositionY=-walk.position*120+'px';
       ctx.drawImage(captain,54,6,192,288);
