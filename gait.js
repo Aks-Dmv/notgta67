@@ -1,7 +1,7 @@
 // Feet track the grid. Only the upper body uses a capped rhythm.
 export class Gait {
     maxStride;
-    constructor(maxStride = 4 / 3) {
+    constructor(maxStride = 1.5) {
         this.maxStride = maxStride;
     }
     phase = 0;
