@@ -1,9 +1,10 @@
 *{box-sizing:border-box}
 body{margin:0;background:#061c4b;color:#211833;font:600 15px/1.3 system-ui,sans-serif;overscroll-behavior-y:none}
 main{--cell:min(calc(100svh / 13),9.6vw);position:relative;overflow:clip;height:calc(100svh + var(--steps)*var(--cell));background:url(art/cells/water.png) center top / calc(3*var(--cell)) var(--cell)}
-.world{font-size:var(--cell);position:absolute;left:50%;top:50svh;transform:translateY(var(--catch-up,0px))}
+.world{font-size:var(--cell);position:fixed;left:50%;top:50svh;transform:translateY(calc(-1em * var(--travel,0)))}
+main{background-attachment:fixed;background-position:center calc(-1 * var(--cell) * var(--travel,0))}
 .north,.island{position:absolute;inset:0}
-.north{transform:translateY(calc(-1 * var(--intro-rise,0px)))}
+.north{transform:translateY(calc(-50svh * var(--travel,0) / var(--steps)))}
 .north::before,.north::after{content:"";position:absolute;bottom:4.5em;width:100vw;height:2em;background:var(--edge) right bottom / 5em 2em repeat-x;transform:scaleX(-1)}
 .sky{position:absolute;bottom:6.49em;left:-50vw;width:100vw;height:60svh;background:radial-gradient(1px 1px at 24% 47%,#ffece3,transparent) 0 0/121px 97px,radial-gradient(1px 1px at 75% 67%,#ffffffa0,transparent) 0 0/173px 123px,linear-gradient(#0a1035,#332250 64%,#9c4579 93%,#e86479)}
 .north::before{right:7.5em;--edge:url(art/cells/west.png);background-position:left bottom}
@@ -26,7 +27,7 @@ main{--cell:min(calc(100svh / 13),9.6vw);position:relative;overflow:clip;height:
   transform-origin:40% 57%;clip-path:ellipse(7% 3.8% at 40% 57%);
   transform:translate(3%,12%) scale(1.35);filter:saturate(1.5);
 }
-[data-sprite=pig]::after{transform:translate(-13%,19%) scale(1.35);transform-origin:79% 50%;clip-path:ellipse(7% 3.8% at 79% 50%)}
+[data-sprite=pig]::after{transform:translate(26%,12%) scale(-1.35,1.35)}
 @media(prefers-reduced-motion:no-preference){
   [data-sprite=pig]::before,[data-sprite=pig]::after,.meme b,.meme sup{animation:lift 1.7s ease-in-out infinite}
   [data-sprite=pig]::before,.meme sup{animation-delay:-.85s}
@@ -48,9 +49,12 @@ header p span{display:inline-block;transform:translateX(-5cqw)}
 .meme:hover::after,.meme:focus-visible::after{border-width:max(2px,.48cqw)}
 @media(prefers-reduced-motion:reduce){.meme sup{bottom:.85cqw}[data-sprite=pig]::before{translate:0 -6.5%}}
 #radio{font:inherit;pointer-events:auto;cursor:pointer;background:none;border:none;padding:0;z-index:1}
-#captain{position:fixed;pointer-events:none;top:50svh;left:50%;height:var(--cell);width:var(--cell);transform:translate(-50%,-50%);filter:drop-shadow(0 2px 1px #39173288)}
-.grid .world::after{content:"";position:absolute;inset:-100svh -100vw;pointer-events:none;z-index:4;background:linear-gradient(#fff9 1px,transparent 1px),linear-gradient(90deg,#fff9 1px,transparent 1px);background-size:1em 1em;background-position:center}
-.grid #captain{outline:2px solid #ff9947}
+#captain{position:fixed;pointer-events:none;top:50svh;left:50%;height:calc(1.5 * var(--cell));width:var(--cell);transform:translate(-50%,-66.6667%);filter:drop-shadow(0 2px 1px #39173288)}
+.grid .world::after{content:"";position:absolute;inset:-100svh -100vw;pointer-events:none;z-index:4;background:linear-gradient(#fff9 1px,transparent 1px),linear-gradient(90deg,#fff9 1px,transparent 1px);background-size:var(--step) var(--step);background-position:center}
+.grid::after{content:"";position:fixed;top:50svh;left:50%;font-size:var(--cell);width:var(--step);height:var(--step);transform:translate(-50%,-50%);outline:2px solid #ff9947;pointer-events:none}
+[data-sprite=dj]{transform-origin:50% 96%;transform:scale(1.62,1.6)}
+#captain[data-cell="64"]{width:calc(.6 * var(--cell));height:calc(.9 * var(--cell));transform:translate(-50%,-72%)}
+main[data-cell="64"] [data-sprite=dj]{transform:none}
 aside{position:fixed;top:3svh;left:50%;transform:translateX(-50%);width:min(92%,450px);background:#112747f5;color:#fff9dc;border:3px solid #ffda84;border-radius:12px;box-shadow:0 4px #122343;padding:12px 16px;font-size:clamp(12px,1.85svh,16px)}
 aside b,aside small{color:#ffcd70}
 aside p{margin:6px 0 0;font-weight:500}
