@@ -2,17 +2,19 @@ import {mask,paintTerrain} from '../terrain.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {bay,intro,north,south,playerColumn,tile,footprints,start,finish,inRange} from '../layout.js';
+import {bay,intro,north,south,playerColumn,cell,tile,tileSpan,ground,footprints,start,finish,inRange} from '../layout.js';
 
 function size(name){
   const png=readFileSync(new URL('../art/cells/'+name+'.png',import.meta.url));
   return [png.readUInt32BE(16),png.readUInt32BE(20)];
 }
 test('sprites have whole cell footprints and six Captain poses',()=>{
+  assert.equal(cell,64);
+  assert.equal(tileSpan,2);
   assert.equal(tile,128);
   for(const [name,span] of Object.entries(footprints)){
-    const cells=name==='captain'?[3,2]:span;
-    assert.deepEqual(size(name),cells.map(n=>n*tile),name);
+    const cells=name==='captain'?[6,4]:span[0]===1?[2,2]:span;
+    assert.deepEqual(size(name),cells.map(n=>n*cell),name);
   }
   for(const actor of ['captain','dj','cat','pig'])assert.deepEqual(footprints[actor],[1,1]);
 });
@@ -29,7 +31,7 @@ test('both atlases support every combination of land corners',()=>{
   assert.equal(mask(['ss','ss'],0,0,'grass'),0);
 });
 
-test('adding one sand cell expands the coast without repainting grass',()=>{
+test('adding one 2x2 sand tile expands the coast without repainting grass',()=>{
   function render(rows){
     const draws={shore:[],grass:[]};
     const ctx={canvas:{},drawImage(name,...args){draws[name].push(args)}};
@@ -61,9 +63,9 @@ test('whole cell anchors keep the path clear',()=>{
       if(x<=playerColumn && x+w>playerColumn)assert.ok(y>finish || y+h<=start,id);
     }
   }
-  for(let y=start;y<=finish;y++)assert.equal(south.rows[y-south.y][playerColumn-south.x],'s');
+  for(let y=start;y<=finish;y++)assert.equal(ground(south,playerColumn,y),'s');
   assert.equal(bay.dj[1],playerColumn);
-  assert.equal(bay.dj[2],finish+1);
+  assert.equal(bay.dj[2],finish+2);
 });
 
 test('radio has a buffer for reversals',()=>{
@@ -71,4 +73,12 @@ test('radio has a buffer for reversals',()=>{
   assert.equal(inRange(start+1,true),true);
   assert.equal(inRange(start+1,false),false);
   assert.equal(inRange(finish,false),true);
+});
+
+test('one terrain tile covers exactly four cells, even with an odd origin',()=>{
+  const map={x:-1,y:5,rows:['gs']};
+  for(const y of [5,6]){
+    assert.deepEqual([-2,-1,0,1,2,3].map(x=>ground(map,x,y)),['.','g','g','s','s','.']);
+  }
+  assert.equal(ground(map,0,7),'.');
 });

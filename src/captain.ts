@@ -1,4 +1,4 @@
-import {tile} from './layout.js';
+const frameSize=128;
 export const captain=document.querySelector<HTMLCanvasElement>('#captain')!;
 const ctx=captain.getContext('2d')!;
 const poses=new Image();
@@ -20,8 +20,8 @@ const duck=[
 ];
 const inks:Record<string,string>={k:'#44203b',w:'#fffbd2',y:'#ffdc49',o:'#ff752a',g:'#f39c22'};
 function show(){
-  const x=column*tile,y=row*tile;
-  ctx.clearRect(0,0,tile,192);
+  const x=column*frameSize,y=row*frameSize;
+  ctx.clearRect(0,0,captain.width,captain.height);
   // Shoes land eight pixels above the bottom edge. Trim the leg height
   // independently of the head so each directional pose keeps that anchor.
   const bob=column===1?0:3;

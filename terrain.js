@@ -1,6 +1,6 @@
 import { tile } from './layout.js';
-// Each atlas is a 4x4 set of reusable 128px cells. The four bits represent
-// NW, NE, SW, SE. Bit 0 of the mask is the top-left map cell.
+// Each atlas is a 4x4 set of reusable 128px tiles. The four bits represent
+// NW, NE, SW, SE. Bit 0 of the mask is the top-left terrain tile.
 export function mask(rows, x, y, material) {
     function filled(i, j) {
         const c = rows[j]?.[i];
@@ -8,8 +8,8 @@ export function mask(rows, x, y, material) {
     }
     return filled(x, y) + 2 * filled(x + 1, y) + 4 * filled(x, y + 1) + 8 * filled(x + 1, y + 1);
 }
-// Four neighboring quarter tiles form each cell, keeping the center of the
-// terrain aligned with the sprite grid. One empty border allows surf to spill.
+// Each transition straddles a tile corner, one 64px cell per quadrant.
+// Leave a transparent border for the surf.
 export function paintTerrain(ctx, map, sheets) {
     const { rows } = map;
     const width = Math.max(...rows.map(row => row.length));

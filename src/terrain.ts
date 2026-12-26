@@ -1,8 +1,8 @@
 import {tile} from './layout.js';
 import type {Terrain} from './layout.js';
 
-// Each atlas is a 4x4 set of reusable 128px cells. The four bits represent
-// NW, NE, SW, SE. Bit 0 of the mask is the top-left map cell.
+// Each atlas is a 4x4 set of reusable 128px tiles. The four bits represent
+// NW, NE, SW, SE. Bit 0 of the mask is the top-left terrain tile.
 export function mask(rows:string[],x:number,y:number,material:'shore'|'grass'){
   function filled(i:number,j:number){
     const c=rows[j]?.[i];
@@ -11,8 +11,8 @@ export function mask(rows:string[],x:number,y:number,material:'shore'|'grass'){
   return filled(x,y)+2*filled(x+1,y)+4*filled(x,y+1)+8*filled(x+1,y+1);
 }
 
-// Four neighboring quarter tiles form each cell, keeping the center of the
-// terrain aligned with the sprite grid. One empty border allows surf to spill.
+// Each transition straddles a tile corner, one 64px cell per quadrant.
+// Leave a transparent border for the surf.
 export function paintTerrain(ctx:CanvasRenderingContext2D,map:Terrain,
   sheets:Record<'shore'|'grass',HTMLImageElement>){
   const {rows}=map;

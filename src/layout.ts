@@ -1,23 +1,25 @@
-// Signed world coordinates. Each map character occupies one 128px cell.
-export const tile=128;
-export const playerColumn=7, start=6, finish=8;
+// All positions and footprints are in 64px world cells. Art can overhang.
+export const cell=64;
+export const tileSpan=2;
+export const tile=cell*tileSpan;
+export const playerColumn=15, start=13, finish=17;
 
 export const footprints={
-  captain:[1,1], dj:[1,1], cat:[1,1], pig:[1,1], lantern:[1,1],
-  flowers:[1,1], speaker:[1,1], reef:[1,1], shrub:[1,1], stones:[1,1],
-  rocks:[1,1], tuft:[1,1], shell:[1,1], coral:[1,1], blooms:[1,1], dune:[1,1],
-  palm:[2,2], garden:[2,2], solar:[2,2], boat:[2,2], pipe:[2,2],
-  turbine:[2,3], hammock:[3,2], lights:[3,2], decks:[3,2]
+  captain:[1,1], dj:[1,1], cat:[1,1], pig:[1,1], lantern:[2,2],
+  flowers:[2,2], speaker:[2,2], reef:[2,2], shrub:[2,2], stones:[2,2],
+  rocks:[2,2], tuft:[2,2], shell:[2,2], coral:[2,2], blooms:[2,2], dune:[2,2],
+  palm:[4,4], garden:[4,4], solar:[4,4], boat:[4,4], pipe:[4,4],
+  turbine:[4,6], hammock:[6,4], lights:[6,4], decks:[6,4]
 } as const;
 export type Sprite=[keyof typeof footprints,number,number];
 export type Terrain={x:number,y:number,rows:string[]};
 
-// . open water, s sand, g grass. Extend a row or add rows to grow the island.
-export const north:Terrain={x:3,y:2,rows:[
+// Each character places a 2x2 tile. The origin can be any cell.
+export const north:Terrain={x:6,y:4,rows:[
   'ssssssss.',
   'sssssssss'
 ]};
-export const south:Terrain={x:3,y:6,rows:[
+export const south:Terrain={x:6,y:12,rows:[
   '.gggsggg.',
   'ggggsgggg',
   'ggggssggg',
@@ -25,27 +27,31 @@ export const south:Terrain={x:3,y:6,rows:[
   '..sssss..'
 ]};
 
+export function ground(map:Terrain,x:number,y:number){
+  return map.rows[Math.floor((y-map.y)/tileSpan)]?.[Math.floor((x-map.x)/tileSpan)] ?? '.';
+}
+
 export const intro={
-  introPalm:['palm',3,2], pig:['pig',10,3],
-  westTip:['rocks',3,3], eastTip:['shrub',11,3],
-  shell:['shell',5,3], dune:['dune',9,2]
+  introPalm:['palm',6,4], pig:['pig',20,7],
+  westTip:['rocks',6,6], eastTip:['shrub',22,6],
+  shell:['shell',10,6], dune:['dune',18,4]
 } satisfies Record<string,Sprite>;
 
 export const bay={
-  westRocks:['rocks',3,8], eastRocks:['rocks',11,8],
-  tidePool:['reef',4,10], coral:['coral',10,10],
-  westTuft:['tuft',6,6], eastTuft:['tuft',10,8],
-  palm:['palm',3,5], eastPalm:['palm',5,5], lantern:['lantern',5,6],
-  hammock:['hammock',4,6], cat:['cat',5,7],
-  garden:['garden',4,8], flowers:['flowers',3,7],
-  pipe:['pipe',9,5], turbine:['turbine',10,5], solar:['solar',8,6],
-  boat:['boat',9,8], dockFlowers:['shrub',8,8],
-  beachRocks:['blooms',9,10], pebbles:['stones',5,9], conch:['shell',5,10],
-  lights:['lights',6,9], dj:['dj',7,9],
-  leftSpeaker:['speaker',6,10], rightSpeaker:['speaker',8,10],
-  decks:['decks',6,9]
+  westRocks:['rocks',6,16], eastRocks:['rocks',22,16],
+  tidePool:['reef',8,20], coral:['coral',20,20],
+  westTuft:['tuft',12,12], eastTuft:['tuft',20,16],
+  palm:['palm',6,10], eastPalm:['palm',10,10], lantern:['lantern',10,12],
+  hammock:['hammock',8,12], cat:['cat',10,14],
+  garden:['garden',8,16], flowers:['flowers',6,14],
+  pipe:['pipe',18,10], turbine:['turbine',20,10], solar:['solar',16,12],
+  boat:['boat',18,16], dockFlowers:['shrub',16,16],
+  beachRocks:['blooms',18,20], pebbles:['stones',10,18], conch:['shell',10,20],
+  lights:['lights',12,18], dj:['dj',15,19],
+  leftSpeaker:['speaker',12,20], rightSpeaker:['speaker',16,20],
+  decks:['decks',12,18]
 } satisfies Record<string,Sprite>;
 
 export function inRange(row:number,playing:boolean){
-  return bay.dj[2]-row <= (playing?2.6:1.8);
+  return bay.dj[2]-row <= (playing?5:3);
 }

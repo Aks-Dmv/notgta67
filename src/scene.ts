@@ -1,4 +1,4 @@
-import {bay,finish,footprints,intro,north,playerColumn,south,start,tile} from './layout.js';
+import {bay,finish,footprints,intro,north,playerColumn,south,start,cell,tileSpan} from './layout.js';
 import type {Terrain,Sprite} from './layout.js';
 
 import {paintTerrain} from './terrain.js';
@@ -24,7 +24,7 @@ async function terrain(root:HTMLElement,map:Terrain){
   root.append(layer);
   const [shore,grass]=await materials;
   paintTerrain(layer.getContext('2d')!,map,{shore,grass});
-  place(layer,map.x-1,map.y-1,layer.width/tile,layer.height/tile);
+  place(layer,map.x-tileSpan,map.y-tileSpan,layer.width/cell,layer.height/cell);
 }
 
 function populate(root:HTMLElement,map:Terrain,objects:Record<string,Sprite>){
@@ -33,10 +33,18 @@ function populate(root:HTMLElement,map:Terrain,objects:Record<string,Sprite>){
     const sprite=document.createElement('div');
     sprite.dataset.sprite=id;
     sprite.className='sprite';
-    if(name==='pig')sprite.append(document.createElement('span'));
+    if(name==='pig'){
+      const hat=document.createElement('img');
+      hat.src='art/cells/santa.svg';
+      hat.alt='';
+      sprite.append(document.createElement('span'),hat);
+    }
     sprite.style.backgroundImage='url("art/cells/'+name+'.png")';
     const [w,h]=footprints[name];
-    place(sprite,x,y,w,h);
+    // Ground anchors are in cells. The 128px character art extends above the feet.
+    if(name==='pig'||name==='dj')place(sprite,x,y-1,2,2);
+    else if(name==='cat')place(sprite,x,y,2,2);
+    else place(sprite,x,y,w,h);
     root.append(sprite);
   }
 }
@@ -49,11 +57,11 @@ export function buildScene(){
   sunset.src='art/cells/sunset.png';
   sunset.alt='';
   sunset.className='sunset';
-  place(sunset,0,0,15,2);
+
   horizon.append(sunset);
   populate(horizon,north,intro);
   populate(island,south,bay);
-  place(document.querySelector('header')!,4,2,7,2);
+  place(document.querySelector('header')!,8,4,14,4);
   place(document.querySelector('#radio')!,bay.decks[1],bay.decks[2],...footprints.decks);
   main.classList.toggle('grid',new URLSearchParams(location.search).has('grid'));
   window.addEventListener('keydown',e=>{
