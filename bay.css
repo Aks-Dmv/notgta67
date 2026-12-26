@@ -19,7 +19,7 @@ main{background-attachment:fixed;background-position:center calc(-1 * var(--cell
 [data-sprite=lantern]{filter:drop-shadow(0 0 .32em #ff9400)}
 /* Mirror the artwork. The source's right paw now carries the 6. */
 [data-sprite=pig]{z-index:1;transform:translate(3%,-2%) scale(-.93,.93)}
-[data-sprite=pig] img{position:absolute;width:88%;left:5%;top:-29%;transform:scaleX(-1);z-index:1}
+[data-sprite=pig] img{position:absolute;width:65%;left:17%;top:-27%;transform:scaleX(-1);z-index:1}
 [data-sprite=pig] span{
   position:absolute;inset:0;background:inherit;transform-origin:50% 0;
   transform:translateY(-7%) scale(1.5,1.16);mask-image:linear-gradient(#000 29%,transparent 40%);
