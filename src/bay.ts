@@ -19,7 +19,7 @@ function walk(now:number){
   position+=Math.sign(delta)*Math.min(Math.abs(delta),travel);
   last=now;
   world.style.setProperty('--catch-up',(target-position)+'px');
-  tune(start + position * columns / island.offsetWidth);
+  updateLocation();
   const phase=Math.floor(position*4/stride)%4;
   draw(reduced.matches?0:[1,0,-1,0][phase],back);
   if(Math.abs(target-position)>.01){
@@ -42,9 +42,14 @@ if(['#door','#radio'].includes(window.location.hash)){
 }
 window.addEventListener('scroll',startWalk,{passive:true});
 
+function updateLocation(){
+  const steps = position * columns / island.offsetWidth;
+  world.style.setProperty('--intro-rise', steps * 7 + 'svh');
+  tune(start + steps);
+}
 function syncView(){
   position = window.scrollY;
-  tune(start + position * columns / island.offsetWidth);
+  updateLocation();
 }
 window.addEventListener('resize', syncView);
 window.addEventListener('pageshow', syncView);

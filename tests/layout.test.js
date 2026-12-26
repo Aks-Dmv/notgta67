@@ -1,61 +1,57 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { bay, intro, frames, tile, columns, start, finish, inRange } from '../layout.js';
+import {bay,intro,columns,tile,footprint,start,finish,inRange} from '../layout.js';
 
-test('atlas rectangles fit their transparent PNGs', () => {
-  for (const [frame, [sheet,x,y,w,h]] of Object.entries(frames)) {
-    const png = readFileSync(new URL('../art/'+sheet+'.png', import.meta.url));
-    assert.equal(png[25],6, sheet+' must have alpha');
-    assert.ok(x>=0 && y>=0 && w>0 && h>0 && x+w<=png.readUInt32BE(16) &&
-      y+h<=png.readUInt32BE(20),frame);
-  }
-});
-
-test('every sprite has a unique anchor and stays inside its island', () => {
-  const ids = new Set();
-  for (const [scene,rows] of [[bay,columns],[intro,5]]) {
-    for (const [id,[frame,x,y,width]] of Object.entries(scene)) {
+test('whole cells with a clear walk to the DJ',()=>{
+  assert.equal(tile,128);
+  const ids=new Set();
+  for(const [scene,rows] of [[bay,columns],[intro,3]]){
+    for(const [id,[frame,x,y]] of Object.entries(scene)){
       assert.ok(!ids.has(id),id);
       ids.add(id);
-      const [,,,w,h] = frames[frame];
-      assert.ok(x-width/2>=0 && x+width/2<=columns && y<=rows && y-width*h/w>=0,id);
+      const [w,h]=footprint(frame);
+      assert.ok([x,y,w,h].every(Number.isInteger),id);
+      assert.ok(x>=0 && y>=0 && x+w<=columns && y+h<=rows,id);
+      if(scene===bay && x<=4 && x+w>4)assert.ok(y>finish || y+h<=start,id);
     }
   }
 });
 
-test('Open Freq tunes once per approach, with a buffer for reversals', () => {
-  assert.equal(inRange(start,false),false);
-  assert.equal(inRange(finish,false),true);
-  assert.equal(inRange(7,true),true);
-  assert.equal(inRange(7,false),false);
+test('radio has a buffer for reversals',()=>{
   assert.equal(inRange(start,true),false);
+  assert.equal(inRange(3,true),true);
+  assert.equal(inRange(3,false),false);
+  assert.equal(inRange(finish,false),true);
 });
 
-test('the gull can move without repainting its barrel or the ground', async t => {
-  const layers = new Map();
-  const make = () => ({
-    style:{setProperty(){}}, dataset:{}, calls:[], setAttribute(){},
-    decode:async()=>{}, getContext(){return {drawImage:(...args)=>this.calls.push(args)}},
-    querySelector(){return this.base??=make()}, append(c){layers.set(c.dataset.sprite,c)}
-  });
-  const nodes = new Map();
-  globalThis.document={createElement:make,querySelector(selector){
-    if(!nodes.has(selector))nodes.set(selector,make());
-    return nodes.get(selector);
-  }};
-  t.after(()=>{delete globalThis.document});
-  const {buildScene}=await import('../scene.js');
-  const island=buildScene();
-  await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(island.base.width,columns*tile);
-  assert.equal(island.base.calls.length,columns*columns);
-  const barrel=layers.get('barrel'), gull=layers.get('gull');
-  assert.equal(gull.calls.length,1);
-  assert.notEqual(gull,barrel);
-  const before=barrel.style.left;
-  gull.style.left='25%';
-  assert.equal(barrel.style.left,before);
-  assert.equal(barrel.calls.length,1);
-  assert.equal(island.base.calls.length,columns*columns);
+test('native sprite drawings fit their cells in all walking poses',async t=>{
+  const canvas={getContext:()=>ctx};
+  let bounds,dy=0;
+  const ctx={canvas,save(){},restore(){dy=0},scale(){},translate(x,y){dy+=y},clearRect(){},
+    fillRect(x,y,w,h){
+      bounds[0]=Math.min(bounds[0],x);
+      bounds[1]=Math.min(bounds[1],y+dy);
+      bounds[2]=Math.max(bounds[2],x+w);
+      bounds[3]=Math.max(bounds[3],y+dy+h);
+    }};
+  globalThis.document={querySelector:()=>canvas};
+  t.after(()=>delete globalThis.document);
+  const {paint}=await import('../art.js');
+  const {draw}=await import('../captain.js');
+  assert.deepEqual([canvas.width,canvas.height],[128,128]);
+  function check(id,w,h,render){
+    canvas.width=w; canvas.height=h;
+    bounds=[w,h,0,0];
+    render();
+    const [x,y,r,b]=bounds;
+    assert.ok(x>=0 && y>=0 && r<=w && b<=h && r>x && b>y,id+' '+bounds);
+    if(id==='cat')assert.ok(b-y<64 && r-x<96);
+  }
+  for(const back of [true,false])for(const step of [-1,0,1])
+    check('captain',tile,tile,()=>draw(step,back));
+  for(const [id] of Object.values({...intro,...bay})){
+    const [w,h]=footprint(id);
+    if(['dj','pig','cat','gull'].includes(id))assert.deepEqual([w,h],[1,1]);
+    check(id,w*tile,h*tile,()=>paint(ctx,id));
+  }
 });
