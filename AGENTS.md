@@ -2,7 +2,7 @@
 
 ## Current build on bandits-v0.1
 
-The current build supersedes the old walkthrough below. Start at index.html. Native vertical scrolling moves the Captain south from the guinea pig intro island to Open Freq, an outdoor DJ playing The Daily Loot. No turn or navigation buttons. The linked 2026 and raised 7 end the sentence over the paws. Keep the HTML text accessible. The Captain is drawn independently in bay.js. Intro and island scenery are still composite PNGs. studio.js handles proximity and speech. play.html and studio.html redirect old URLs. Verify desktop and narrow phone views, both scroll directions, reduced motion and the tap fallback for blocked speech. Keep public content fictional.
+The current build supersedes the old walkthrough below. Start at index.html. Native vertical scrolling moves the Captain south from the guinea pig intro island to Open Freq, an outdoor DJ playing The Daily Loot. No turn or navigation buttons. The linked 2026 and raised 7 end the sentence over the paws. Keep the HTML text accessible. Edit TypeScript under src/ and commit the compiled root JavaScript alongside it. Run npm install, npm run build and npm run check. src/layout.ts owns the 64-pixel grid, named sprite placements and frame rectangles. src/scene.ts draws the terrain and independent canvas layers. src/captain.ts draws the player. src/bay.ts handles native scroll and walking. src/studio.ts handles proximity and speech. See README.md for the asset workflow. play.html and studio.html redirect old URLs. Verify desktop and narrow phone views, both scroll directions, reduced motion and the tap fallback for blocked speech. Keep public content fictional.
 
 ## Historical handoff
 

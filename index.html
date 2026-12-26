@@ -6,11 +6,12 @@
 <link rel="stylesheet" href="bay.css">
 <main>
   <header>
+    <canvas class="terrain" aria-hidden="true"></canvas>
     <h1>not<span>GTA</span><b>67</b></h1>
-    <p><span>A cooperative RL project that began</span><br>as a New Year’s resolution for <a class="meme" href="https://www.instagram.com/p/DhFMJRyv2zI/" target="_blank" rel="noopener noreferrer" title="Original guinea pig meme by @ggung_ggoing_som on Instagram" aria-label="2026 to 2027, guinea pig meme by @ggung_ggoing_som on Instagram, opens in a new tab">2026<sup>7</sup></a></p>
+    <p><span>A cooperative RL project that began</span><br>as a New Year’s resolution for <a class="meme" href="https://www.instagram.com/p/DhFMJRyv2zI/" target="_blank" rel="noopener noreferrer" title="Original guinea pig meme by @ggung_ggoing_som on Instagram" aria-label="2026 to 2027, guinea pig meme by @ggung_ggoing_som on Instagram, opens in a new tab"><canvas data-sprite="pig" aria-hidden="true"></canvas>2026<sup>7</sup></a></p>
   </header>
   <div class="island">
-    <img src="island.png" alt="Bandit Bay. Scroll down the path past a sleeping cat to hear the beach DJ." fetchpriority="high">
+    <canvas class="terrain" role="img" aria-label="Bandit Bay. Scroll south past the sleeping cat to hear Open Freq."></canvas>
     <button id="radio" aria-label="Play Open Freq, The Daily Loot" aria-pressed="false">
       <strong>OPEN FREQ</strong>
     </button>
@@ -22,6 +23,5 @@
     <small></small>
   </aside>
 </main>
-<script src="studio.js"></script>
-<script src="bay.js"></script>
+<script type="module" src="bay.js"></script>
 </html>
