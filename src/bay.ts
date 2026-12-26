@@ -16,7 +16,7 @@ let frame=0,last=0;
 function render(seconds=0){
   main.style.setProperty('--travel',String(walk.position));
   main.dataset.step=String(walk.cell);
-  const {step,bob}=gait.advance(seconds,Math.abs(walk.velocity));
+  const {step,bob}=gait.advance(seconds,Math.abs(walk.velocity),walk.position);
   draw(step,walk.direction<0,bob);
 }
 

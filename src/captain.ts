@@ -24,7 +24,8 @@ function show(){
   ctx.clearRect(0,0,captain.width,captain.height);
   // Shoes land eight pixels above the bottom edge. Trim the leg height
   // independently of the head so each directional pose keeps that anchor.
-  ctx.drawImage(poses,x+28,y+20,72,74,4,46-bob,120,120);
+  // Keep the standing torso and hat stable while the boots alternate.
+  ctx.drawImage(poses,frameSize+28,y+20,72,74,4,46-bob,120,120);
   ctx.drawImage(poses,x+28,y+94,72,18,4,166-bob,120,21+bob);
   duck.forEach((line,j)=>[...line].forEach((pixel,i)=>{
     if(pixel==='.')return;
