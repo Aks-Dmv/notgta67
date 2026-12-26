@@ -9,7 +9,8 @@ const main = document.querySelector('main');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const count = finish - start;
 const walk = new Walk(count);
-const gait = new Gait();
+const maxStride = new URLSearchParams(location.search).get('stride') === '1.5' ? 1.5 : 4 / 3;
+const gait = new Gait(maxStride);
 let frame = 0, last = 0;
 function render(seconds = 0) {
     main.style.setProperty('--travel', String(walk.position));

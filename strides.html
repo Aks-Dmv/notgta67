@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Captain stride comparison · Bandit Bay</title>
+<style>
+body{margin:0;background:#101432;color:#fff2cf;text-align:center;font:16px system-ui}
+main{margin:6vh auto;width:min(94%,640px)}
+h1{font-size:1.6rem}p{color:#b5c7e7}
+section{display:flex;gap:12px;margin:24px 0}
+a{flex:1;min-width:0;background:#25274d;border-radius:16px;overflow:hidden;color:#ffdb88;text-decoration:none;font-weight:bold;padding:14px 0}
+a:hover{outline:2px solid}canvas{display:block;width:100%;margin:12px auto;background:linear-gradient(#33285333,#33285333),url(art/cells/water.png) center / 360px 120px}
+button{padding:10px 16px;border:0;border-radius:20px;font:inherit;background:#ffdb88;color:#211739;cursor:pointer}
+#captain{display:none}
+</style>
+<main><h1>Bandit Bay · Captain’s stride</h1>
+<p>One four-cell flick, replayed in sync. Pick a stride to try it in the bay.</p>
+<section>
+<a href="./?stride=1.33">1.33×<canvas width="300" height="300"></canvas>Try 1.33× ↗</a>
+<a href="./?stride=1.5">1.50×<canvas width="300" height="300"></canvas>Try 1.50× ↗</a>
+</section>
+<button id="speed">Quarter speed</button> <button id="play">Pause</button>
+<canvas id="captain" width="128" height="192"></canvas></main>
+<script type="module" src="strides.js"></script></html>
