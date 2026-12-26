@@ -1,4 +1,5 @@
 import { bay, finish, footprints, intro, north, playerColumn, south, start, tile } from './layout.js';
+import { paintTerrain } from './terrain.js';
 const main = document.querySelector('main');
 function place(el, x, y, w, h) {
     el.style.left = (x - playerColumn - .5) + 'em';
@@ -6,39 +7,28 @@ function place(el, x, y, w, h) {
     el.style.width = w + 'em';
     el.style.height = h + 'em';
 }
-const sources = new Map();
 function sheet(name) {
-    let ready = sources.get(name);
-    if (!ready) {
-        const image = new Image();
-        image.src = 'art/cells/' + name + '.png';
-        ready = image.decode().then(() => image);
-        sources.set(name, ready);
-    }
-    return ready;
+    const image = new Image();
+    image.src = 'art/cells/' + name + '.png';
+    return image.decode().then(() => image);
 }
-// Batch adjacent ground cells into one canvas. Actors never touch this layer.
-async function terrain(root, [name, x, y, w, h, sx = 0, sy = 0]) {
+const materials = Promise.all([sheet('shore'), sheet('grass')]);
+async function terrain(root, map) {
     const layer = document.createElement('canvas');
     layer.className = 'terrain';
-    layer.width = w * tile;
-    layer.height = h * tile;
-    place(layer, x, y, w, h);
     root.append(layer);
-    const source = await sheet(name);
-    const ctx = layer.getContext('2d');
-    for (let j = 0; j < h; j++)
-        for (let i = 0; i < w; i++) {
-            ctx.drawImage(source, (sx + i) * tile, (sy + j) * tile, tile, tile, i * tile, j * tile, tile, tile);
-        }
+    const [shore, grass] = await materials;
+    paintTerrain(layer.getContext('2d'), map, { shore, grass });
+    place(layer, map.x - 1, map.y - 1, layer.width / tile, layer.height / tile);
 }
-function populate(root, patches, objects) {
-    for (const patch of patches)
-        void terrain(root, patch);
+function populate(root, map, objects) {
+    void terrain(root, map);
     for (const [id, [name, x, y]] of Object.entries(objects)) {
         const sprite = document.createElement('div');
         sprite.dataset.sprite = id;
         sprite.className = 'sprite';
+        if (name === 'pig')
+            sprite.append(document.createElement('span'));
         sprite.style.backgroundImage = 'url("art/cells/' + name + '.png")';
         const [w, h] = footprints[name];
         place(sprite, x, y, w, h);
@@ -49,6 +39,12 @@ export function buildScene() {
     const island = document.querySelector('.island');
     const horizon = document.querySelector('.north');
     main.style.setProperty('--steps', String(finish - start));
+    const sunset = new Image();
+    sunset.src = 'art/cells/sunset.png';
+    sunset.alt = '';
+    sunset.className = 'sunset';
+    place(sunset, 0, 0, 15, 2);
+    horizon.append(sunset);
     populate(horizon, north, intro);
     populate(island, south, bay);
     place(document.querySelector('header'), 4, 2, 7, 2);

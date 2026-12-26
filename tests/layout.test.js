@@ -1,3 +1,4 @@
+import {mask,paintTerrain} from '../terrain.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -16,13 +17,37 @@ test('sprites have whole cell footprints and six Captain poses',()=>{
   for(const actor of ['captain','dj','cat','pig'])assert.deepEqual(footprints[actor],[1,1]);
 });
 
-test('terrain reads valid atlas cells',()=>{
-  for(const [name,x,y,w,h,sx=0,sy=0] of [...north,...south]){
-    const [width,height]=size(name);
-    assert.ok([x,y,w,h,sx,sy].every(Number.isInteger));
-    assert.ok(sx>=0 && sy>=0 && w>0 && h>0);
-    assert.ok((sx+w)*tile<=width && (sy+h)*tile<=height);
+test('both atlases support every combination of land corners',()=>{
+  for(const name of ['shore','grass'])assert.deepEqual(size(name),[4*tile,4*tile]);
+  for(const map of [north,south])for(const row of map.rows)assert.match(row,/^[.sg]+$/);
+  for(let id=0;id<16;id++){
+    const corners=[1,2,4,8].map(bit=>id&bit?'g':'.');
+    const rows=[corners.slice(0,2).join(''),corners.slice(2).join('')];
+    assert.equal(mask(rows,0,0,'grass'),id);
+    assert.equal(mask(rows,0,0,'shore'),id);
   }
+  assert.equal(mask(['ss','ss'],0,0,'grass'),0);
+});
+
+test('adding one sand cell expands the coast without repainting grass',()=>{
+  function render(rows){
+    const draws={shore:[],grass:[]};
+    const ctx={canvas:{},drawImage(name,...args){draws[name].push(args)}};
+    paintTerrain(ctx,{...south,rows},{shore:'shore',grass:'grass'});
+    return {...draws,...ctx.canvas};
+  }
+  const before=render(south.rows);
+  const rows=[...south.rows];
+  const width=Math.max(...rows.map(row=>row.length));
+  const longest=rows.findIndex(row=>row.length===width);
+  rows[longest]+='s';
+  const after=render(rows);
+  assert.equal(after.width,before.width+tile);
+  assert.equal(after.height,before.height);
+  assert.deepEqual(after.grass,before.grass);
+  assert.notDeepEqual(after.shore,before.shore);
+  assert.deepEqual(render(['.']).shore,[]);
+  assert.equal(render(['s']).shore.length,4);
 });
 
 test('whole cell anchors keep the path clear',()=>{
@@ -36,6 +61,7 @@ test('whole cell anchors keep the path clear',()=>{
       if(x<=playerColumn && x+w>playerColumn)assert.ok(y>finish || y+h<=start,id);
     }
   }
+  for(let y=start;y<=finish;y++)assert.equal(south.rows[y-south.y][playerColumn-south.x],'s');
   assert.equal(bay.dj[1],playerColumn);
   assert.equal(bay.dj[2],finish+1);
 });
