@@ -1,34 +1,36 @@
 *{box-sizing:border-box}
-body{margin:0;background:#00bcfe;color:#12274a;font:600 15px/1.3 system-ui,sans-serif;overscroll-behavior-y:none}
-main{--cell:min(8svh,13.63vw);position:relative;overflow:clip;height:calc(100svh + var(--steps)*var(--cell))}
-.island{position:absolute;width:calc(var(--columns)*var(--cell));aspect-ratio:1;left:50%;top:calc(50svh - var(--start)*var(--cell));transform:translate(-50%,var(--catch-up,0px));container-type:inline-size}
-.terrain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.sprite{position:absolute;pointer-events:none;filter:drop-shadow(0 .28cqw 0 #4e300a55)}
-#captain{position:fixed;pointer-events:none;top:50svh;left:50%;height:var(--cell);image-rendering:pixelated;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 0 #65311247)}
-header{position:absolute;top:4svh;left:50%;transform:translate(-50%,var(--catch-up,0px));width:min(91svh,99vw);aspect-ratio:3;container-type:size;z-index:1}
-h1{position:absolute;top:20%;left:26%;width:45%;text-align:center;font:italic 1000 6.1cqw/1 system-ui;letter-spacing:-.08em;margin:0;text-shadow:0 2px #fff4b8}
-h1 span{color:#146659}
-h1 b{color:#bf3825;font-weight:inherit}
-header p{position:absolute;right:19.8%;bottom:43%;margin:0;text-align:right;font-size:2.35cqw;line-height:1.22;white-space:nowrap;z-index:1}
-header p span{display:inline-block;transform:translateX(-6cqw)}
-.meme{position:relative;text-shadow:0 0 .2cqw white,0 0 .3cqw white;paint-order:stroke fill;-webkit-text-stroke:.35cqw #fff4cc;color:inherit;text-decoration:none;font-variant-numeric:tabular-nums}
-.meme sup{position:absolute;color:#a71f37;left:calc(100% + 6.25cqw);bottom:1.9cqw;font-size:inherit}
-.meme:hover,.meme:focus-visible{color:#9a311e;text-decoration:underline}
-@media(max-aspect-ratio:4/5){
-  header{width:min(98vw,88svh);left:50%;aspect-ratio:3;top:19svh;transform:translate(-50%,calc(-50% + var(--catch-up,0px)))}
-  h1{font-size:6.4cqw;top:18%}
-  header p{font-size:2.6cqw;bottom:43%}
-}
-#radio{position:absolute;height:24%;cursor:pointer;background:none;border:none;padding:0;z-index:1}
-#radio strong{position:absolute;left:29%;top:73%;width:42%;color:#fff1b3;font:900 1.82cqw/1.5 monospace;white-space:nowrap}
-#radio[aria-pressed=true] strong{color:#ffe183;text-shadow:0 0 6px #ff932a}
+body{margin:0;background:#061c4b;color:#211833;font:600 15px/1.3 system-ui,sans-serif;overscroll-behavior-y:none}
+main{--cell:min(calc(100svh / 13),9.6vw);position:relative;overflow:clip;height:calc(100svh + var(--steps)*var(--cell));background:url(art/cells/water.png) center top / calc(3*var(--cell)) var(--cell)}
+.world{font-size:var(--cell);position:absolute;left:50%;top:50svh;transform:translateY(var(--catch-up,0px))}
+.north,.island{position:absolute;inset:0}
+.north{transform:translateY(calc(-1 * var(--intro-rise,0px)))}
+.north::before,.north::after{content:"";position:absolute;bottom:4.5em;width:100vw;height:2em;background:var(--edge) right bottom / 5em 2em repeat-x;transform:scaleX(-1)}
+.sky{position:absolute;bottom:6.49em;left:-50vw;width:100vw;height:60svh;background:radial-gradient(1px 1px at 24% 47%,#ffece3,transparent) 0 0/121px 97px,radial-gradient(1px 1px at 75% 67%,#ffffffa0,transparent) 0 0/173px 123px,linear-gradient(#0a1035,#332250 64%,#9c4579 93%,#e86479)}
+.north::before{right:7.5em;--edge:url(art/cells/west.png);background-position:left bottom}
+.north::after{left:7.5em;--edge:url(art/cells/east.png)}
+.terrain,.sprite,header,#radio{position:absolute;pointer-events:none}
+.terrain{mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.north .terrain:first-of-type{mask-image:none}
+@media(max-aspect-ratio:4/5){.north .terrain:first-of-type{mask-image:linear-gradient(transparent,#000 22%)}.sky{bottom:6em}}
+.island .terrain{mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(#000 97%,transparent);mask-composite:intersect}
+.sprite{filter:drop-shadow(0 .04em .025em #2914306b)}
+[data-sprite=eastPalm]{transform:scaleX(-1)}
+[data-sprite=lantern]{filter:drop-shadow(0 0 .16em #ff9400)}
+[data-sprite=pig]{z-index:1}
+header{z-index:2;container-type:size;text-align:center}
+h1{font:italic 1000 10cqw/1 system-ui;letter-spacing:-.075em;margin:3.7cqw 0 0;text-shadow:0 .4cqw #ffdf9a}
+h1 span{color:#12615b}
+h1 b{color:#b3284a;font-weight:inherit}
+header p{position:absolute;right:10.6%;top:51%;margin:0;text-align:right;font-size:3.85cqw;line-height:1.14;white-space:nowrap}
+header p span{display:inline-block;transform:translateX(-5cqw)}
+.meme{position:relative;color:inherit;text-decoration:none;pointer-events:auto;font-variant-numeric:tabular-nums;text-shadow:0 0 2px #ffe9bd;paint-order:stroke fill;-webkit-text-stroke:.5cqw #ffe9bd}
+.meme sup{position:absolute;left:calc(100% + 8cqw);bottom:2.7cqw;font-size:inherit;color:#aa1748}
+.meme:hover,.meme:focus-visible{text-decoration:underline}
+#radio{font:inherit;pointer-events:auto;cursor:pointer;background:none;border:none;padding:0;z-index:1}
+#captain{position:fixed;pointer-events:none;top:50svh;left:50%;height:var(--cell);width:var(--cell);transform:translate(-50%,-50%);filter:drop-shadow(0 2px 1px #39173288)}
+.grid .world::after{content:"";position:absolute;inset:-100svh -100vw;pointer-events:none;z-index:4;background:linear-gradient(#fff9 1px,transparent 1px),linear-gradient(90deg,#fff9 1px,transparent 1px);background-size:1em 1em;background-position:center}
+.grid #captain{outline:2px solid #ff9947}
 aside{position:fixed;top:3svh;left:50%;transform:translateX(-50%);width:min(92%,450px);background:#112747f5;color:#fff9dc;border:3px solid #ffda84;border-radius:12px;box-shadow:0 4px #122343;padding:12px 16px;font-size:clamp(12px,1.85svh,16px)}
 aside b,aside small{color:#ffcd70}
 aside p{margin:6px 0 0;font-weight:500}
 @media(max-height:510px){aside{padding:6px 10px;font-size:11px}aside p{margin-top:2px}}
-
-canvas{image-rendering:pixelated}
-header{translate:0 calc(-1 * var(--intro-rise,0px))}
-
-.grid :is(.island,header)::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(#18204199 1px,transparent 1px),linear-gradient(90deg,#18204199 1px,transparent 1px);background-size:calc(100cqw / var(--columns)) calc(100cqw / var(--columns));outline:1px solid #18204199}
-.grid #captain{outline:2px solid #f74}

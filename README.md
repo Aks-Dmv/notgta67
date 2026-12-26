@@ -29,8 +29,8 @@ Live at **[notgta67.com](https://notgta67.com)**.
 
 Use Node 22 or newer. Run `npm install` once, then `npm run build` and `npm run check`. Serve the root with `python3 -m http.server 8765 --bind 127.0.0.1`. The browser loads the checked-in ES modules directly. Edit `src/*.ts` and commit the regenerated root JavaScript with the sources. TypeScript is the only development dependency.
 
-- **Place a sprite** in [src/layout.ts](src/layout.ts) by frame name, integer column and row, starting at the top left. Cells are 128×128. Only scenery listed in `spans` can use multiple cells. Press G or load `?grid=1` to inspect the grid.
-- **Draw a sprite** in [src/art.ts](src/art.ts) using integer coordinates. People share poses in [src/captain.ts](src/captain.ts). Each sprite has an independent canvas. The 9×9 bay and 9×3 intro use the original land and sand backgrounds. The old sprite sheets are unused.
+- **Set up the map** in [src/layout.ts](src/layout.ts). The world can grow in any direction. Each cell is 128×128 source pixels. Terrain patches specify an atlas, world column and row, cell counts across and down, and optional atlas column and row. Later patches can overlay individual cells. The opening section uses 15×13 cells. The camera follows the Captain. Press G or load `?grid=1` to inspect alignment.
+- **Place sprites** by name, column and row. Files under `art/cells/` have transparent padding and must match their declared footprint. Each actor occupies one cell. Larger scenery needs room for tree canopies, turbine blades, garden beds, boat hulls or stage equipment. The Captain sheet has three columns (step, idle, opposite step) and two rows (south and north). The pig, cat, DJ and props each have independent layers.
 - **Change movement** in [src/bay.ts](src/bay.ts) and the pixel poses in [src/captain.ts](src/captain.ts). The player stays centered. The scroll range and radio proximity are in grid cells. Speech and the tap fallback live in [src/studio.ts](src/studio.ts).
 
 See [AGENTS.md](AGENTS.md) for the handoff and [build notes](handoff/01-state.md) for local testing. The public site uses GitHub Pages with a custom domain (`CNAME`).

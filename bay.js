@@ -1,8 +1,8 @@
 import { buildScene } from './scene.js';
 import { tune } from './studio.js';
 import { captain, draw } from './captain.js';
-import { start, columns } from './layout.js';
-const island = buildScene();
+import { start, finish } from './layout.js';
+buildScene();
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 const world = document.querySelector('main');
 let position = window.scrollY, frame = 0, last = 0, rest = 0;
@@ -18,7 +18,7 @@ function walk(now) {
     last = now;
     world.style.setProperty('--catch-up', (target - position) + 'px');
     updateLocation();
-    const phase = Math.floor(position * 4 / stride) % 4;
+    const phase = Math.floor(position * 2 / stride) % 4;
     draw(reduced.matches ? 0 : [1, 0, -1, 0][phase], back);
     if (Math.abs(target - position) > .01) {
         frame = window.requestAnimationFrame(walk);
@@ -42,8 +42,8 @@ if (['#door', '#radio'].includes(window.location.hash)) {
 }
 window.addEventListener('scroll', startWalk, { passive: true });
 function updateLocation() {
-    const steps = position * columns / island.offsetWidth;
-    world.style.setProperty('--intro-rise', steps * 7 + 'svh');
+    const steps = position / captain.getBoundingClientRect().width;
+    world.style.setProperty('--intro-rise', steps / (finish - start) * window.innerHeight * .4 + "px");
     tune(start + steps);
 }
 function syncView() {
