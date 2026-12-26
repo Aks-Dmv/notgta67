@@ -1,3 +1,4 @@
+import {Gait} from './gait.js';
 import {buildScene} from './scene.js';
 import {tune} from './studio.js';
 import {draw} from './captain.js';
@@ -9,21 +10,23 @@ const main=document.querySelector('main')!;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const count=finish-start;
 const walk=new Walk(count);
+const gait=new Gait();
 let frame=0,last=0;
 
-function render(){
+function render(seconds=0){
   main.style.setProperty('--travel',String(walk.position));
   main.dataset.step=String(walk.cell);
-  const midStride=walk.progress>.15 && walk.progress<.85;
-  draw(midStride?(walk.cell%2?-1:1):0,walk.direction<0);
+  const {step,bob}=gait.advance(seconds,Math.abs(walk.velocity));
+  draw(step,walk.direction<0,bob);
 }
 
 function tick(now:number){
   const before=walk.cell;
   walk.advance(reduced.matches?Infinity:now-last);
+  const seconds=Math.min(40,Math.max(0,now-last))/1000;
   last=now;
   if(before!==walk.cell)tune(start+walk.cell);
-  render();
+  render(seconds);
   frame=walk.moving ? requestAnimationFrame(tick):0;
 }
 

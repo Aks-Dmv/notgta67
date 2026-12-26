@@ -2,7 +2,7 @@ const frameSize = 128;
 export const captain = document.querySelector('#captain');
 const ctx = captain.getContext('2d');
 const poses = new Image();
-let column = 1, row = 0;
+let column = 1, row = 0, bob = 0;
 // A tiny rubber duck perched on the cap, facing the direction of travel.
 const duck = [
     '....kkkkk.....',
@@ -23,7 +23,6 @@ function show() {
     ctx.clearRect(0, 0, captain.width, captain.height);
     // Shoes land eight pixels above the bottom edge. Trim the leg height
     // independently of the head so each directional pose keeps that anchor.
-    const bob = column === 1 ? 0 : 3;
     ctx.drawImage(poses, x + 28, y + 20, 72, 74, 4, 46 - bob, 120, 120);
     ctx.drawImage(poses, x + 28, y + 94, 72, 18, 4, 166 - bob, 120, 21 + bob);
     duck.forEach((line, j) => [...line].forEach((pixel, i) => {
@@ -35,7 +34,8 @@ function show() {
 }
 poses.onload = show;
 poses.src = 'art/cells/captain.png';
-export function draw(step, back) {
+export function draw(step, back, lift) {
+    bob = lift;
     column = step + 1;
     row = back ? 1 : 0;
     if (poses.naturalWidth)
