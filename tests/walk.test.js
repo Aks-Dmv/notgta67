@@ -131,3 +131,29 @@ test('a fading scroll tail cannot pull a forward landing backward',()=>{
   run(walk,16);
   assert.equal(walk.cell,2);
 });
+
+test('a full flick holds speed past halfway and brakes once near the landing',()=>{
+  const walk=new Walk(4);
+  walk.scrollTo(4);
+  const launch=walk.velocity;
+  for(let i=0;i<150 && walk.moving;i++){
+    const speed=walk.velocity;
+    walk.advance(8);
+    assert.ok(walk.velocity>=0 && walk.velocity<=speed);
+    if(walk.position<=2.5)assert.ok(walk.velocity>launch*.9);
+    if(walk.position>=3.9)assert.ok(walk.velocity<launch*.2);
+  }
+  assert.equal(walk.position,4);
+});
+
+test('fractional flicks do not change aim or bounce on release',()=>{
+  const walk=new Walk(4);
+  walk.scrollTo(1.1);
+  const landing=walk.target;
+  for(let i=0;i<120 && walk.moving;i++){
+    walk.advance(10);
+    assert.equal(walk.target,landing);
+    assert.ok(walk.position<=landing && walk.velocity>=0);
+  }
+  assert.equal(walk.position,landing);
+});

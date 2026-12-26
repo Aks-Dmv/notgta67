@@ -4,7 +4,6 @@ main{--cell:min(calc(100svh / 26),4.8vw);position:relative;overflow:clip;height:
 .world{font-size:var(--cell);position:fixed;left:50%;top:50svh;transform:translateY(calc(-1em * var(--travel,0)))}
 main{background-attachment:fixed;background-position:center calc(-1 * var(--cell) * var(--travel,0))}
 .north,.island{position:absolute;inset:0}
-.north{transform:translateY(calc(-50svh * var(--travel,0) / var(--steps)))}
 .north::before,.north::after{content:"";position:absolute;bottom:9em;width:100vw;height:4em;background:var(--edge) right bottom / 10em 4em repeat-x;transform:scaleX(-1)}
 .sky{position:absolute;bottom:12.99em;left:-50vw;width:100vw;height:60svh;background:radial-gradient(1px 1px at 24% 47%,#ffece3,transparent) 0 0/121px 97px,radial-gradient(1px 1px at 75% 67%,#ffffffa0,transparent) 0 0/173px 123px,linear-gradient(#0a1035,#332250 64%,#9c4579 93%,#e86479)}
 .north::before{right:15em;--edge:url(art/cells/west.png);background-position:left bottom}
@@ -56,7 +55,7 @@ header p span{display:inline-block;transform:translateX(-5cqw)}
 .grid .world::after{content:"";position:absolute;inset:-100svh -100vw;pointer-events:none;z-index:4;background:linear-gradient(#fff9 1px,transparent 1px),linear-gradient(90deg,#fff9 1px,transparent 1px);background-size:1em 1em;background-position:center}
 .grid::after{content:"";position:fixed;top:50svh;left:50%;font-size:var(--cell);width:1em;height:1em;transform:translate(-50%,-50%);outline:2px solid #ff9947;pointer-events:none}
 [data-sprite=dj]{translate:-25% 0}
-aside{position:fixed;top:3svh;left:50%;transform:translateX(-50%);width:min(92%,450px);background:#112747f5;color:#fff9dc;border:3px solid #ffda84;border-radius:12px;box-shadow:0 4px #122343;padding:12px 16px;font-size:clamp(12px,1.85svh,16px)}
+aside{position:fixed;bottom:3svh;left:50%;transform:translateX(-50%);width:min(92%,450px);background:#112747f5;color:#fff9dc;border:3px solid #ffda84;border-radius:12px;box-shadow:0 4px #122343;padding:12px 16px;font-size:clamp(12px,1.85svh,16px)}
 aside b,aside small{color:#ffcd70}
 aside p{margin:6px 0 0;font-weight:500}
 @media(max-height:510px){aside{padding:6px 10px;font-size:11px}aside p{margin-top:2px}}

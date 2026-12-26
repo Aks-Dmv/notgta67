@@ -3,7 +3,7 @@ export function destination(scroll:number,range:number,count:number){
 }
 
 // Cell units and seconds. Tune launch, free coasting and braking separately.
-const motion={push:5,friction:3.5,braking:11,coastWeight:.65,releaseMs:90};
+const motion={push:3.4,friction:2.38,braking:15,coastWeight:.65};
 
 export class Walk {
   constructor(private readonly end:number=Infinity){}
@@ -13,10 +13,9 @@ export class Walk {
   velocity=0;
   direction=0;
   private input=0;
-  private aim=0;
-  private idle=0;
+  private cruise=0;
 
-  get moving(){return this.velocity!==0 || this.position!==this.target || this.idle>0}
+  get moving(){return this.velocity!==0 || this.position!==this.target}
   get progress(){return Math.abs(this.position-this.cell)}
 
   scrollTo(value:number){
@@ -35,33 +34,42 @@ export class Walk {
     const bias=Math.max(-.45,Math.min(.45,(coast-value)*motion.coastWeight));
     // A fading scroll tail must not undo a landing already earned.
     const forward=delta>0?Math.max:Math.min;
-    const predicted=Math.round(Math.max(0,Math.min(this.end,value+bias)));
+    const predicted=Math.round(Math.max(0,Math.min(this.end,value+forward(0,bias))));
     this.target=forward(this.target,predicted);
-    this.aim=forward(value,this.target);
-    this.idle=motion.releaseMs;
+    const distance=Math.abs(this.target-this.position);
+    // Blend the flick with a walking pace for slow, deliberate steps.
+    this.cruise=Math.max(Math.min(2.8,distance*5),Math.abs(this.velocity));
   }
 
   advance(ms:number){
     const dt=Math.min(40,Math.max(0,ms))/1000;
-    if(ms===Infinity)this.target=Math.round(this.input);
-    this.idle=Math.max(0,this.idle-ms);
-    const goal=this.idle?this.aim:this.target;
     const previous=this.position;
+    const gap=this.target-previous;
     if(ms===Infinity){
-      this.position=this.cell+Math.sign(goal-this.cell);
+      this.target=Math.round(this.input);
+      this.position=this.cell+Math.sign(this.target-this.cell);
       this.velocity=0;
-    }else{
-      // Exact critically damped braking. Carry speed across cell boundaries.
+    }else if(this.target===this.cell){
+      // A sub-step gesture can shift his weight without committing a step.
       const rate=motion.braking;
-      const error=previous-goal;
-      const impulse=(this.velocity+rate*error)*dt;
-      const decay=Math.exp(-rate*dt);
-      this.position+=(error+impulse)*decay-error;
-      this.velocity=(this.velocity-rate*impulse)*decay;
-      if(Math.abs(this.position-goal)<.001 && Math.abs(this.velocity)<.015){
-        this.position=goal;
-        this.velocity=0;
+      if(this.velocity*gap>0 && Math.abs(this.velocity)>rate*Math.abs(gap)){
+        this.velocity=rate*gap;
       }
+      const impulse=(this.velocity-rate*gap)*dt;
+      const decay=Math.exp(-rate*dt);
+      this.position=this.target+(impulse-gap)*decay;
+      this.velocity=(this.velocity-rate*impulse)*decay;
+    }else if(this.cruise>0){
+      // Speed = cruise * (1 - exp(-distance / length)). Integrate exactly
+      // so the last stretch brakes smoothly even across uneven frames.
+      const length=Math.min(.55,this.cruise/motion.braking);
+      const remaining=length*Math.log1p(Math.expm1(Math.abs(gap)/length)*Math.exp(-this.cruise*dt/length));
+      this.position=this.target-Math.sign(gap)*remaining;
+      this.velocity=Math.sign(gap)*this.cruise*(-Math.expm1(-remaining/length));
+    }
+    if(Math.abs(this.position-this.target)<.001 && Math.abs(this.velocity)<.015){
+      this.position=this.target;
+      this.velocity=0;
     }
     if(this.position>=this.cell+1)this.cell++;
     if(this.position<=this.cell-1)this.cell--;
