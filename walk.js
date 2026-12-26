@@ -1,19 +1,21 @@
 export function destination(scroll, range, count) {
     return Math.max(0, Math.min(1, scroll / range)) * count;
 }
+// Cell units and seconds. Tune launch, free coasting and braking separately.
+const motion = { push: 5, friction: 3.5, braking: 11, coastWeight: .65, releaseMs: 90 };
 export class Walk {
     end;
     constructor(end = Infinity) {
         this.end = end;
     }
-    rate = 11;
+    target = 0;
     cell = 0;
     position = 0;
     velocity = 0;
     direction = 0;
     input = 0;
+    aim = 0;
     idle = 0;
-    get target() { return Math.round(this.input); }
     get moving() { return this.velocity !== 0 || this.position !== this.target || this.idle > 0; }
     get progress() { return Math.abs(this.position - this.cell); }
     scrollTo(value) {
@@ -21,29 +23,37 @@ export class Walk {
         if (!delta)
             return;
         this.input = value;
-        // Native scrolling already includes trackpad and touch momentum.
-        // Add each displacement once, limiting a full-page fling to running speed.
-        const speed = this.velocity + delta * 5;
-        // Reserve enough braking distance at either end of the path.
-        const min = Math.max(-8, -this.rate * this.position);
-        const max = Math.min(8, this.rate * (this.end - this.position));
+        const speed = this.velocity + delta * motion.push;
+        // Only the distance left on the route limits speed.
+        const min = -motion.braking * this.position;
+        const max = motion.braking * (this.end - this.position);
         this.velocity = Math.max(min, Math.min(max, speed));
-        this.idle = 90;
+        // Exponential drag would carry us v/friction more cells. Blend that
+        // prediction with native scroll, allowing at most one adjacent landing.
+        const coast = this.position + this.velocity / motion.friction;
+        const bias = Math.max(-.45, Math.min(.45, (coast - value) * motion.coastWeight));
+        // A fading scroll tail must not undo a landing already earned.
+        const forward = delta > 0 ? Math.max : Math.min;
+        const predicted = Math.round(Math.max(0, Math.min(this.end, value + bias)));
+        this.target = forward(this.target, predicted);
+        this.aim = forward(value, this.target);
+        this.idle = motion.releaseMs;
     }
     advance(ms) {
         const dt = Math.min(40, Math.max(0, ms)) / 1000;
+        if (ms === Infinity)
+            this.target = Math.round(this.input);
         this.idle = Math.max(0, this.idle - ms);
-        const goal = this.idle ? this.input : this.target;
+        const goal = this.idle ? this.aim : this.target;
         const previous = this.position;
         if (ms === Infinity) {
             this.position = this.cell + Math.sign(goal - this.cell);
             this.velocity = 0;
         }
         else {
-            // Critical damping with linear friction. Limit acceleration on long
-            // strides, preserving velocity as the feet cross cell boundaries.
-            const rate = this.rate;
-            const error = Math.max(-1.4, Math.min(1.4, previous - goal));
+            // Exact critically damped braking. Carry speed across cell boundaries.
+            const rate = motion.braking;
+            const error = previous - goal;
             const impulse = (this.velocity + rate * error) * dt;
             const decay = Math.exp(-rate * dt);
             this.position += (error + impulse) * decay - error;

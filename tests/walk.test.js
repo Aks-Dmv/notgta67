@@ -23,13 +23,10 @@ function run(walk,ms){
 test('momentum carries through intermediate cells, then eases into the exact landing',()=>{
   const walk=new Walk(4);
   walk.scrollTo(4);
-  walk.advance(16);
-  const initial=walk.velocity;
-  while(walk.cell===0)walk.advance(16);
-  assert.ok(walk.velocity>initial*.9);
+  while(walk.position<.99)walk.advance(1);
   const cruising=walk.velocity;
-  walk.advance(16);
-  assert.ok(walk.velocity>=cruising*.95);
+  while(walk.cell===0)walk.advance(1);
+  assert.ok(Math.abs(walk.velocity-cruising)<cruising*.01);
   while(walk.position<3.95)walk.advance(16);
   assert.ok(walk.velocity<cruising*.25 && walk.position<4);
   assert.deepEqual(run(walk,16),[4]);
@@ -93,4 +90,44 @@ test('an immediate counter-flick stays inside the route',()=>{
     }
   }
   run(walk,16);
+});
+
+test('stronger flicks keep gaining speed across the four-cell path',()=>{
+  const speeds=[2,3,4].map(distance=>{
+    const walk=new Walk(4);
+    walk.scrollTo(distance);
+    walk.advance(16);
+    return walk.velocity;
+  });
+  assert.ok(speeds[0]<speeds[1] && speeds[1]<speeds[2]);
+});
+
+test('the same scroll distance can land farther with a fast release',()=>{
+  for(const start of [0,4]){
+    for(const frames of [1,60]){
+      const walk=new Walk(4);
+      walk.scrollTo(start);
+      run(walk,Infinity);
+      const sign=start===0?1:-1;
+      for(let i=1;i<=frames;i++){
+        walk.scrollTo(start+sign*1.35*i/frames);
+        walk.advance(16);
+      }
+      const landing=start+sign*(frames===1?2:1);
+      assert.equal(walk.target,landing);
+      run(walk,16);
+      assert.equal(walk.cell,landing);
+    }
+  }
+});
+
+test('a fading scroll tail cannot pull a forward landing backward',()=>{
+  const walk=new Walk(4);
+  walk.scrollTo(1.35);
+  run(walk,16);
+  walk.scrollTo(1.36);
+  walk.advance(16);
+  assert.ok(walk.position>=2);
+  run(walk,16);
+  assert.equal(walk.cell,2);
 });
