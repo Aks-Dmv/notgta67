@@ -19,10 +19,10 @@ main{background-attachment:fixed;background-position:center calc(-1 * var(--cell
 [data-sprite=lantern]{filter:drop-shadow(0 0 .32em #ff9400)}
 /* Mirror the artwork. The source's right paw now carries the 6. */
 [data-sprite=pig]{z-index:1;transform:translate(3%,-2%) scale(-.93,.93)}
-[data-sprite=pig] img{position:absolute;width:65%;left:17%;top:-27%;transform:scaleX(-1);z-index:1}
+[data-sprite=pig] img{position:absolute;width:65%;left:17%;top:-31%;transform:scaleX(-1);z-index:1}
 [data-sprite=pig] span{
   position:absolute;inset:0;background:inherit;transform-origin:50% 0;
-  transform:translateY(-7%) scale(1.5,1.16);mask-image:linear-gradient(#000 29%,transparent 40%);
+  transform:translateY(-11%) scale(1.5,1.16);mask-image:linear-gradient(#000 33%,transparent 42%);
 }
 [data-sprite=pig]::before,[data-sprite=pig]::after{
   content:"";position:absolute;inset:0;background:inherit;
@@ -46,9 +46,10 @@ header p span{display:inline-block;transform:translateX(-5cqw)}
 .meme{position:relative;display:inline-block;color:#07545b;font-weight:800;text-decoration:none;pointer-events:auto;font-variant-numeric:tabular-nums;paint-order:stroke fill;-webkit-text-stroke:.45cqw #ffe9bd}
 .meme b,.meme sup{display:inline-block;color:#a31845;font-weight:850;-webkit-text-stroke:.55cqw #fff1d1}
 .meme sup{position:absolute;left:calc(100% + .65cqw);bottom:0;font-size:inherit}
-.meme::after{content:"";position:absolute;inset:-.3em -1em -.38em -.08em;border-bottom:max(1px,.32cqw) solid currentColor}
+.meme::after{content:"";position:absolute;inset:-.3em -1em -.38em -.08em}
+.meme::before{content:"";position:absolute;left:0;right:.83em;bottom:-.05em;border-bottom:max(1px,.32cqw) solid currentColor}
 .meme:hover,.meme:focus-visible{color:#a31845}
-.meme:hover::after,.meme:focus-visible::after{border-width:max(2px,.48cqw)}
+.meme:hover::before,.meme:focus-visible::before{border-width:max(2px,.48cqw)}
 @media(prefers-reduced-motion:reduce){.meme sup{bottom:.85cqw}[data-sprite=pig]::before{translate:0 -6.5%}}
 #radio{font:inherit;pointer-events:auto;cursor:pointer;background:none;border:none;padding:0;z-index:1}
 #captain{position:fixed;pointer-events:none;top:50svh;left:50%;height:calc(1.8 * var(--cell));width:calc(1.2 * var(--cell));transform:translate(-50%,-72%);filter:drop-shadow(0 2px 1px #39173288)}

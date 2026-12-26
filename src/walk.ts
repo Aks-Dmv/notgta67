@@ -1,41 +1,59 @@
-// The browser handles touch/trackpad inertia. Round only the destination.
 export function destination(scroll:number,range:number,count:number){
-  return Math.round(Math.max(0,Math.min(1,scroll/range))*count);
+  return Math.max(0,Math.min(1,scroll/range))*count;
 }
 
 export class Walk {
+  constructor(private readonly end:number=Infinity){}
+  private readonly rate=11;
   cell=0;
-  target=0;
   position=0;
   velocity=0;
   direction=0;
+  private input=0;
+  private idle=0;
 
+  get target(){return Math.round(this.input)}
+  get moving(){return this.velocity!==0 || this.position!==this.target || this.idle>0}
   get progress(){return Math.abs(this.position-this.cell)}
 
+  scrollTo(value:number){
+    const delta=value-this.input;
+    if(!delta)return;
+    this.input=value;
+    // Native scrolling already includes trackpad and touch momentum.
+    // Add each displacement once, limiting a full-page fling to running speed.
+    const speed=this.velocity+delta*5;
+    // Reserve enough braking distance at either end of the path.
+    const min=Math.max(-8,-this.rate*this.position);
+    const max=Math.min(8,this.rate*(this.end-this.position));
+    this.velocity=Math.max(min,Math.min(max,speed));
+    this.idle=90;
+  }
+
   advance(ms:number){
-    if(!this.direction)this.direction=Math.sign(this.target-this.cell);
-    if(!this.direction)return;
-    const next=this.cell+this.direction;
-    // A reversal brakes at the next landing, then turns around.
-    const goal=this.direction*(this.target-this.cell)>0?this.target:next;
+    const dt=Math.min(40,Math.max(0,ms))/1000;
+    this.idle=Math.max(0,this.idle-ms);
+    const goal=this.idle?this.input:this.target;
+    const previous=this.position;
     if(ms===Infinity){
-      this.position=next;
+      this.position=this.cell+Math.sign(goal-this.cell);
+      this.velocity=0;
     }else{
-      // Critically damped spring in cell units. Limit the pull on long flicks,
-      // carrying velocity across intermediate cells without bouncing at rest.
-      const dt=Math.max(0,Math.min(40,ms))/1000;
-      const rate=20;
-      const error=Math.max(-.7,Math.min(.7,this.position-goal));
+      // Critical damping with linear friction. Limit acceleration on long
+      // strides, preserving velocity as the feet cross cell boundaries.
+      const rate=this.rate;
+      const error=Math.max(-1.4,Math.min(1.4,previous-goal));
       const impulse=(this.velocity+rate*error)*dt;
       const decay=Math.exp(-rate*dt);
       this.position+=(error+impulse)*decay-error;
       this.velocity=(this.velocity-rate*impulse)*decay;
-      if((goal-this.position)*this.direction<.004)this.position=goal;
+      if(Math.abs(this.position-goal)<.001 && Math.abs(this.velocity)<.015){
+        this.position=goal;
+        this.velocity=0;
+      }
     }
-    if((this.position-next)*this.direction>=0)this.cell=next;
-    if(this.position===goal || ms===Infinity){
-      this.velocity=0;
-      this.direction=0;
-    }
+    if(this.position>=this.cell+1)this.cell++;
+    if(this.position<=this.cell-1)this.cell--;
+    this.direction=this.moving?Math.sign(this.position-previous):0;
   }
 }

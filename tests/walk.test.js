@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import {Walk,destination} from '../walk.js';
 import {start,finish} from '../layout.js';
 
-test('partial scroll selects whole cells and clamps overscroll',()=>{
-  assert.deepEqual([-5,0,20,60,100,130].map(y=>destination(y,120,finish-start)),[0,0,1,2,3,4]);
+test('partial scroll preserves fractional cells and clamps overscroll',()=>{
+  assert.deepEqual([-5,0,20,60,100,130].map(y=>destination(y,120,finish-start)),[0,0,2/3,2,10/3,4]);
 });
 
 function run(walk,ms){
   const cells=[];
-  for(let i=0;i<300 && (walk.direction||walk.cell!==walk.target);i++){
+  for(let i=0;i<300 && walk.moving;i++){
     const prev=walk.cell;
     walk.advance(ms);
     assert.ok(walk.progress<1);
@@ -21,12 +21,12 @@ function run(walk,ms){
 }
 
 test('momentum carries through intermediate cells, then eases into the exact landing',()=>{
-  const walk=new Walk();
-  walk.target=4;
+  const walk=new Walk(4);
+  walk.scrollTo(4);
   walk.advance(16);
   const initial=walk.velocity;
   while(walk.cell===0)walk.advance(16);
-  assert.ok(walk.velocity>initial);
+  assert.ok(walk.velocity>initial*.9);
   const cruising=walk.velocity;
   walk.advance(16);
   assert.ok(walk.velocity>=cruising*.95);
@@ -37,18 +37,60 @@ test('momentum carries through intermediate cells, then eases into the exact lan
 
 for(const ms of [8,16,33,Infinity]){
   test('visits all cells in either direction at frame interval '+ms,()=>{
-    const walk=new Walk();
-    walk.target=4;
+    const walk=new Walk(4);
+    walk.scrollTo(4);
     assert.deepEqual(run(walk,ms),[1,2,3,4]);
-    walk.target=0;
+    walk.scrollTo(0);
     assert.deepEqual(run(walk,ms),[3,2,1,0]);
   });
 }
 
-test('reversing mid-step lands before turning',()=>{
-  const walk=new Walk();
-  walk.target=4;
+test('reversing mid-step brakes before turning',()=>{
+  const walk=new Walk(4);
+  walk.scrollTo(4);
   walk.advance(35);
-  walk.target=0;
-  assert.deepEqual(run(walk,16),[1,0]);
+  walk.scrollTo(0);
+  assert.deepEqual(run(walk,16),[]);
+});
+
+test('small scrolls immediately build momentum before a whole step',()=>{
+  const walk=new Walk(4);
+  walk.scrollTo(.2);
+  assert.ok(walk.velocity>0);
+  walk.advance(16);
+  assert.ok(walk.position>0 && walk.cell===0);
+  const speed=walk.velocity;
+  walk.scrollTo(.4);
+  assert.ok(walk.velocity>speed);
+  walk.scrollTo(1);
+  const positions=[];
+  for(let i=0;i<60;i++){
+    walk.advance(16);
+    positions.push(walk.position);
+    assert.ok(walk.velocity>=0 && walk.position<=1);
+  }
+  assert.ok(positions[20]<positions[30] && positions[30]<1);
+  assert.equal(walk.position,1);
+});
+
+test('a release coasts the same distance at different refresh rates',()=>{
+  const sample=ms=>{
+    const walk=new Walk(4);
+    walk.scrollTo(1);
+    for(let t=0;t<160;t+=ms)walk.advance(ms);
+    return walk.position;
+  };
+  assert.ok(Math.abs(sample(8)-sample(16))<1e-10);
+});
+
+test('an immediate counter-flick stays inside the route',()=>{
+  const walk=new Walk(4);
+  for(const target of [4,0,4,0]){
+    walk.scrollTo(target);
+    for(let i=0;i<6;i++){
+      walk.advance(8);
+      assert.ok(walk.position>=0 && walk.position<=4);
+    }
+  }
+  run(walk,16);
 });

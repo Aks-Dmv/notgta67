@@ -8,7 +8,7 @@ buildScene();
 const main=document.querySelector('main')!;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const count=finish-start;
-const walk=new Walk();
+const walk=new Walk(count);
 let frame=0,last=0;
 
 function render(){
@@ -24,14 +24,14 @@ function tick(now:number){
   last=now;
   if(before!==walk.cell)tune(start+walk.cell);
   render();
-  frame=walk.direction || walk.cell!==walk.target ? requestAnimationFrame(tick):0;
+  frame=walk.moving ? requestAnimationFrame(tick):0;
 }
 
 function scroll(){
   const range=document.documentElement.scrollHeight-document.documentElement.clientHeight;
   if(range<=0)return;
-  walk.target=destination(window.scrollY,range,count);
-  if(!frame && walk.cell!==walk.target){
+  walk.scrollTo(destination(window.scrollY,range,count));
+  if(!frame && walk.moving){
     last=performance.now();
     frame=requestAnimationFrame(tick);
   }
