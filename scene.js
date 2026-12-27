@@ -19,6 +19,8 @@ async function terrain(root, map) {
     root.append(layer);
     const [shore, grass] = await materials;
     paintTerrain(layer.getContext('2d'), map, { shore, grass });
+    if (map === south)
+        trail(layer.getContext("2d"), shore);
     place(layer, map.x - tileSpan, map.y - tileSpan, layer.width / cell, layer.height / cell);
 }
 export function populate(root, map, objects) {
@@ -63,4 +65,17 @@ export function buildScene() {
         if (e.key === 'g' && !e.repeat && !e.metaKey && !e.ctrlKey)
             main.classList.toggle('grid');
     });
+}
+// A narrow spur of the same sand as the main path. Leave the grass grid intact.
+function trail(ctx, shore) {
+    const x = (playerColumn - south.x + tileSpan + .5) * cell;
+    const y = (finish - south.y + tileSpan + .83) * cell;
+    ctx.save();
+    ctx.translate(x, y);
+    for (let i = 0; i < 64; i++) {
+        const edge = Math.round(Math.sin(i * .43) * 3 + Math.cos(i * 1.7) * 2);
+        const height = 46 + edge + Math.round(Math.sin(i * .25) * 4);
+        ctx.drawImage(shore, 384 + (i * 4) % 128, 400, 4, height, -256 + i * 4, edge - 19, 4, height);
+    }
+    ctx.restore();
 }

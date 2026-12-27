@@ -18,7 +18,7 @@ export const north = { x: 6, y: 4, rows: [
 export const south = { x: 6, y: 12, rows: [
         '.gggsggg.',
         'ggggsgggg',
-        'gggsssggg',
+        'ggggssggg',
         '.ggsssgg.',
         '..sssss..'
     ] };
@@ -36,7 +36,7 @@ export const bay = {
     westTuft: ['tuft', 12, 12], eastTuft: ['tuft', 20, 16],
     palm: ['palm', 6, 10], eastPalm: ['palm', 10, 10], lantern: ['lantern', 10, 12],
     hammock: ['hammock', 8, 12], cat: ['cat', 10, 14],
-    flowers: ['flowers', 6, 14],
+    garden: ['garden', 8, 16], flowers: ['flowers', 6, 14],
     pipe: ['pipe', 18, 10], turbine: ['turbine', 20, 10], solar: ['solar', 16, 12],
     boat: ['boat', 18, 16], dockFlowers: ['shrub', 16, 16],
     beachRocks: ['blooms', 18, 20], pebbles: ['stones', 10, 18], conch: ['shell', 10, 20],

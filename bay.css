@@ -60,13 +60,14 @@ aside b,aside small{color:#ffcd70}
 aside p{margin:6px 0 0;font-weight:500}
 @media(max-height:510px){aside{padding:6px 10px;font-size:11px}aside p{margin-top:2px}}
 
-#gate{position:absolute;left:-7.15em;top:2.25em;width:3.8em;height:2.25em;z-index:2;display:grid;justify-items:center;text-decoration:none;filter:drop-shadow(0 .1em #32183388);background:linear-gradient(#462539,#462539) 15% bottom/7% 74% no-repeat,linear-gradient(#462539,#462539) 85% bottom/7% 74% no-repeat}
-#gate span,.garden a{background:#ffcf36;color:#261d37;border:2px solid #261d37;font:900 max(10px,.45em)/1.4 monospace;padding:0 .4em;align-self:start}
-#gate::after{content:"";position:absolute;bottom:16%;width:100%;height:37%;border:.08em solid #261d37;background:repeating-linear-gradient(120deg,#ffca1c 0 .44em,#292031 .44em .88em);box-shadow:inset 0 .08em #ffffff55}
+#gate{position:absolute;left:-6em;top:5.08em;width:2.1em;height:1.65em;z-index:2;display:grid;justify-items:center;text-decoration:none;filter:drop-shadow(0 .1em #32183388);background:linear-gradient(#462539,#462539) 15% bottom/7% 74% no-repeat,linear-gradient(#462539,#462539) 85% bottom/7% 74% no-repeat}
+#gate span,.garden a{background:#ffcf36;color:#261d37;border:2px solid #261d37;font:900 max(9px,.4em)/1.4 monospace;padding:0 .15em;align-self:start}
+#gate::after{content:"";position:absolute;bottom:16%;width:100%;height:32%;border:.08em solid #261d37;background:repeating-linear-gradient(120deg,#ffca1c 0 .44em,#292031 .44em .88em);box-shadow:inset 0 .08em #ffffff55}
 #gate:hover,#gate:focus-visible{filter:drop-shadow(0 0 .18em #fff6b8)}
-html:has(#gate){overscroll-behavior-x:none}
+html{overscroll-behavior-x:none}
 main:has(#gate){touch-action:pan-y pinch-zoom;user-select:none}
 #gate{font:inherit;background-color:transparent;border:0;padding:0;cursor:pointer}
 #gate[aria-disabled=false]{filter:drop-shadow(0 0 .18em #fff6b8)}
 #directions{position:absolute;z-index:3;left:-2.5em;top:1.35em;transform:translate(-50%,-100%);white-space:nowrap;pointer-events:none}
 #directions::before{content:attr(data-text);display:block;background:#112747;color:#fff4cb;border:2px solid #ffcf36;padding:4px 7px;font:700 clamp(11px,1.6svh,15px) system-ui}
+#gate::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}

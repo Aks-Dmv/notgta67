@@ -44,3 +44,8 @@ for (const [x, y, plant] of [[-4, 0, 'flowers'], [0, -2, 'blooms'], [4, 0, 'shru
     update();
     world.append(bed);
 }
+// Keep trackpad swipes inside the game, as on the main island.
+window.addEventListener('wheel', e => {
+    if (!e.ctrlKey && Math.abs(e.deltaX) > Math.abs(e.deltaY))
+        e.preventDefault();
+}, { passive: false });

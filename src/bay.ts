@@ -16,7 +16,7 @@ const gate=document.querySelector<HTMLButtonElement>('#gate')!;
 const captain=document.querySelector<HTMLElement>('#captain')!;
 const hint=document.querySelector<HTMLOutputElement>('#directions')!;
 const west=new Walk(3);
-let aim=0,facingLeft=false;
+let aim=0,side=0;
 function atDJ(){return walk.position===count && !walk.moving}
 function onPath(){return west.position>0 || west.moving}
 
@@ -28,14 +28,15 @@ function render(seconds=0){
   const speed=Math.abs(walk.velocity)+Math.abs(west.velocity);
   const {step,bob,arm,settle}=gait.advance(seconds,speed,walk.position+west.position,walk.target+west.target);
   captain.style.translate='calc(-1 * var(--cell) * '+west.position+') 0';
-  captain.style.transform='translate(-50%,-72%) scaleX('+(facingLeft?-1:1)+')';
   const ready=atDJ() && west.position===3 && !west.moving;
   gate.setAttribute('aria-disabled',String(!ready));
   gate.querySelector('span')!.textContent=ready?'ENTER':'GARDEN';
   if(ready)hint.hidden=true;
   if(onPath())back=false;
   if(walk.direction)back=walk.direction<0;
-  draw(step,back,bob,arm,settle);
+  if(walk.moving)side=0;
+  if(west.direction)side=-west.direction;
+  draw(step,back,bob,arm,settle,side,west.moving?west.position:0);
 }
 
 function tick(now:number){
@@ -80,7 +81,7 @@ function move(delta:number){
   if(!atDJ())return;
   const next=Math.max(0,Math.min(3,aim+delta));
   if(next===aim)return;
-  facingLeft=next>aim;
+  side=next>aim?-1:1;
   aim=next;
   hint.hidden=true;
   west.scrollTo(aim);
