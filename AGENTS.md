@@ -30,3 +30,6 @@ Handoff from 25 December 2026. Read [current state](handoff/01-state.md) first. 
 These are curated notes, not a verbatim transcript. The design archive deliberately contains possibilities that contradict one another. Public-safe examples only. Treat the repo as publishable, including history. Never put actual journal entries, account details, private maps, personal media, credentials or raw transcripts here. A future private service must check permissions before returning data.
 
 The user is an engineer. Explain consequential tradeoffs directly, keep dependencies low and test one enjoyable interaction before expanding infrastructure. Preserve the playful voice. The point of the game is more time living outside it.
+
+## Test Garden
+The yellow barrier west of Open Freq leads to garden.html. Stage gameplay experiments in src/garden.ts and garden.css first. Keep them out of the bay until approved for integration. Preserve the return to ./#radio. For each batch, test the trip both ways on phone and desktop and include the direct garden URL and a short playtest checklist in the handoff. The garden is public.

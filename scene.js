@@ -21,7 +21,7 @@ async function terrain(root, map) {
     paintTerrain(layer.getContext('2d'), map, { shore, grass });
     place(layer, map.x - tileSpan, map.y - tileSpan, layer.width / cell, layer.height / cell);
 }
-function populate(root, map, objects) {
+export function populate(root, map, objects) {
     void terrain(root, map);
     for (const [id, [name, x, y]] of Object.entries(objects)) {
         const sprite = document.createElement('div');

@@ -27,7 +27,7 @@ async function terrain(root:HTMLElement,map:Terrain){
   place(layer,map.x-tileSpan,map.y-tileSpan,layer.width/cell,layer.height/cell);
 }
 
-function populate(root:HTMLElement,map:Terrain,objects:Record<string,Sprite>){
+export function populate(root:HTMLElement,map:Terrain,objects:Record<string,Sprite>){
   void terrain(root,map);
   for(const [id,[name,x,y]] of Object.entries(objects)){
     const sprite=document.createElement('div');
