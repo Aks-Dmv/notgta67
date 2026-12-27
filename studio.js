@@ -42,16 +42,13 @@ export function tune(playerRow) {
     if (close === near)
         return;
     near = close;
-    if (near)
-        playRadio();
-    else {
-        stopRadio();
-        transcript.hidden = true;
-    }
+    stopRadio();
+    transcript.hidden = !near;
+    hint.textContent = near ? 'Tap the DJ to listen.' : '';
 }
 radio.onclick = () => {
     near = true;
-    const playing = radio.getAttribute('aria-pressed') === 'true';
+    const playing = current !== null;
     stopRadio();
     if (!playing)
         playRadio();

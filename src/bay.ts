@@ -119,9 +119,16 @@ main.addEventListener('pointermove',e=>{
   drag.x=e.clientX;
   move(distance/Math.max(24,captain.clientWidth/1.2));
 });
-for(const event of ['pointerup','pointercancel','lostpointercapture']){
-  window.addEventListener(event,()=>{drag=undefined});
+function endDrag(e:PointerEvent){
+  if(drag?.id===e.pointerId)drag=undefined;
 }
+window.addEventListener('pointerup',endDrag);
+window.addEventListener('pointercancel',endDrag);
+// Touch implicitly captures the original target. When main takes over,
+// the DJ button's lostpointercapture bubbles up during the same swipe.
+main.addEventListener('lostpointercapture',e=>{
+  if(e.target===main)endDrag(e);
+});
 
 gate.onclick=()=>{
   if(gate.getAttribute('aria-disabled')==='false'){
