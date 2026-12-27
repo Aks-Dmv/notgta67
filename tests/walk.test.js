@@ -4,7 +4,7 @@ import {Walk,destination} from '../walk.js';
 import {start,finish} from '../layout.js';
 
 test('partial scroll preserves fractional cells and clamps overscroll',()=>{
-  assert.deepEqual([-5,0,20,60,100,130].map(y=>destination(y,120,finish-start)),[0,0,2/3,2,10/3,4]);
+  assert.deepEqual([-5,0,10,20,60,100,130].map(y=>destination(y,120,finish-start)),[0,0,.5,1,3,5,6]);
 });
 
 function run(walk,ms){
