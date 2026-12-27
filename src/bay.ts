@@ -12,13 +12,28 @@ const count=finish-start;
 const walk=new Walk(count);
 const maxStride=new URLSearchParams(location.search).get('stride')==='1.33'?4/3:undefined;
 const gait=new Gait(maxStride);
-let crossing=false;
+const gate=document.querySelector<HTMLButtonElement>('#gate')!;
+const captain=document.querySelector<HTMLElement>('#captain')!;
+const hint=document.querySelector<HTMLOutputElement>('#directions')!;
+const west=new Walk(3);
+let aim=0,facingLeft=false;
+function atDJ(){return walk.position===count && !walk.moving}
+function onPath(){return west.position>0 || west.moving}
+
 let frame=0,last=0,back=false;
 
 function render(seconds=0){
   main.style.setProperty('--travel',String(walk.position));
   main.dataset.step=String(walk.cell);
-  const {step,bob,arm,settle}=gait.advance(seconds,Math.abs(walk.velocity),walk.position,walk.target);
+  const speed=Math.abs(walk.velocity)+Math.abs(west.velocity);
+  const {step,bob,arm,settle}=gait.advance(seconds,speed,walk.position+west.position,walk.target+west.target);
+  captain.style.translate='calc(-1 * var(--cell) * '+west.position+') 0';
+  captain.style.transform='translate(-50%,-72%) scaleX('+(facingLeft?-1:1)+')';
+  const ready=atDJ() && west.position===3 && !west.moving;
+  gate.setAttribute('aria-disabled',String(!ready));
+  gate.querySelector('span')!.textContent=ready?'ENTER':'GARDEN';
+  if(ready)hint.hidden=true;
+  if(onPath())back=false;
   if(walk.direction)back=walk.direction<0;
   draw(step,back,bob,arm,settle);
 }
@@ -26,19 +41,29 @@ function render(seconds=0){
 function tick(now:number){
   const before=walk.cell;
   walk.advance(reduced.matches?Infinity:now-last);
+  west.advance(reduced.matches?Infinity:now-last);
   const seconds=Math.min(40,Math.max(0,now-last))/1000;
   last=now;
   if(before!==walk.cell)tune(start+walk.cell);
   render(seconds);
-  frame=walk.moving ? requestAnimationFrame(tick):0;
+  frame=walk.moving || west.moving ? requestAnimationFrame(tick):0;
 }
 
 function scroll(){
-  if(crossing)return;
+
   const range=document.documentElement.scrollHeight-document.documentElement.clientHeight;
   if(range<=0)return;
+  if(onPath()){
+    if(window.scrollY!==range)window.scrollTo(0,range);
+    return;
+  }
+  hint.hidden=true;
   walk.scrollTo(destination(window.scrollY,range,count));
-  if(!frame && walk.moving){
+  animate();
+}
+
+function animate(){
+  if(!frame && (walk.moving || west.moving)){
     last=performance.now();
     frame=requestAnimationFrame(tick);
   }
@@ -51,39 +76,59 @@ window.addEventListener('resize',scroll);
 window.addEventListener('pageshow',scroll);
 scroll();
 
-const gate=document.querySelector<HTMLAnchorElement>('#gate')!;
-const captain=document.querySelector<HTMLElement>('#captain')!;
+function move(delta:number){
+  if(!atDJ())return;
+  const next=Math.max(0,Math.min(3,aim+delta));
+  if(next===aim)return;
+  facingLeft=next>aim;
+  aim=next;
+  hint.hidden=true;
+  west.scrollTo(aim);
+  animate();
+}
 
-gate.onclick=e=>{
-  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||reduced.matches)return;
-  e.preventDefault();
-  if(crossing)return;
-
-  window.scrollTo(0,document.documentElement.scrollHeight);
-  scroll();
-  crossing=true;
-  let departure=0;
-  function cross(now:number){
-    if(!walk.moving){
-      departure ||= now;
-      const progress=Math.min(1,(now-departure)/760);
-      const phase=Math.sin(progress*6*Math.PI);
-      captain.style.translate='calc(-3.15 * var(--cell) * '+progress+') 0';
-      captain.style.transform='translate(-50%,-72%) scaleX(-1)';
-      draw(Math.round(phase),false,Math.abs(phase)*5,-Math.round(phase),0);
-      if(progress===1){
-        main.classList.add('leaving');
-        setTimeout(()=>location.assign(gate.href),250);
-        return;
-      }
-    }
-    requestAnimationFrame(cross);
+window.addEventListener('keydown',e=>{
+  if(e.metaKey||e.altKey||e.ctrlKey||!atDJ())return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();
+    move(e.key==='ArrowLeft'?1:-1);
   }
-  requestAnimationFrame(cross);
-};
-window.addEventListener('pageshow',()=>{
-  crossing=false;
-  main.classList.remove('leaving');
-  captain.style.translate=captain.style.transform='';
-  render();
 });
+
+// Claim horizontal scroll before the browser can start a history gesture.
+window.addEventListener('wheel',e=>{
+  if(e.ctrlKey)return;
+  const x=e.shiftKey&&!e.deltaX?e.deltaY:e.deltaX;
+  if(x && (e.shiftKey||Math.abs(x)>Math.abs(e.deltaY))){
+    e.preventDefault();
+    move(-x/(e.deltaMode===0?48:3));
+  }else if(onPath())e.preventDefault();
+},{passive:false});
+
+let drag:{id:number,x:number}|undefined;
+main.addEventListener('pointerdown',e=>{
+  if(!atDJ()||!e.isPrimary||e.button!==0)return;
+  drag={id:e.pointerId,x:e.clientX};
+});
+main.addEventListener('pointermove',e=>{
+  if(drag?.id!==e.pointerId)return;
+  const distance=drag.x-e.clientX;
+  if(Math.abs(distance)<4)return;
+  main.setPointerCapture(e.pointerId);
+  drag.x=e.clientX;
+  move(distance/Math.max(24,captain.clientWidth/1.2));
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture']){
+  window.addEventListener(event,()=>{drag=undefined});
+}
+
+gate.onclick=()=>{
+  if(gate.getAttribute('aria-disabled')==='false'){
+    location.assign('garden.html');
+    return;
+  }
+  const text=atDJ()?'← Swipe, drag or press ←':'Scroll down to the DJ first';
+  hint.dataset.text=text;
+  hint.setAttribute('aria-label',text);
+  hint.hidden=false;
+};
