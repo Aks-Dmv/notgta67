@@ -1,3 +1,4 @@
+import {Camera} from './camera.js';
 import {Gait} from './gait.js';
 import {buildScene} from './scene.js';
 import {tune} from './studio.js';
@@ -9,6 +10,7 @@ import {Crossing} from './path.js';
 
 buildScene();
 const main=document.querySelector('main')!;
+const camera=new Camera(main);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const count=finish-start;
 const walk=new Walk(count);
@@ -25,12 +27,11 @@ function atSouthEnd(){return walk.position===count && !walk.moving}
 let frame=0,last=0,back=false;
 
 function render(seconds=0){
-  main.style.setProperty('--travel',String(walk.position));
   main.dataset.step=String(walk.cell);
   const x=across.position(walk.position);
   const speed=Math.abs(walk.velocity)+Math.abs(across.velocity);
   const {step,bob,arm,settle}=gait.advance(seconds,speed,walk.position+x,walk.target+across.target);
-  captain.style.translate='calc(var(--cell) * '+x+') 0';
+  camera.follow(x,walk.position);
   const ready=atSouthEnd() && x===-3 && !across.moving;
   gate.setAttribute('aria-disabled',String(!ready));
   gate.querySelector('span')!.textContent=ready?'ENTER':'GARDEN';

@@ -10,7 +10,7 @@ const files=[
   'CNAME','art/cells/santa.svg',
   ...'index garden play studio strides'.split(' ').map(n=>n+'.html'),
   'bay.css','garden.css',
-  ...'bay captain gait garden layout path scene strides studio terrain walk'.split(' ').map(n=>n+'.js'),
+  ...'bay camera captain gait garden layout path scene strides studio terrain walk'.split(' ').map(n=>n+'.js'),
   ...cells.split(' ').map(n=>'art/cells/'+n+'.png')
 ];
 const verify=process.argv.includes('--verify');

@@ -149,3 +149,13 @@ during steps and a stable pose at rest. Exercise both directions at spawn,
 on the path and by the DJ, including reversals and north/south travel.
 With reduced motion a discrete step shows one boot pose then plants both
 feet. Do not infer facing from the swipe direction or a movement flag.
+
+## Camera
+
+The Captain stays centered in the visible viewport. All displacement and gait
+checks measure the Captain relative to a painted landmark or the barrier.
+A frame sampler checks the viewport center, ocean coverage, two terrain edges
+and distances between scenery layers to one CSS pixel during motion and resize.
+The native test uses iPhone 17 portrait Safari's default toolbar insets on
+iOS 27.3. Recalibrate only against measured content insets if the OS changes.
+Inspect recorded footage for texture seams that bounding boxes cannot detect.

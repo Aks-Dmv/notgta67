@@ -40,6 +40,16 @@ async function swipe(page,x,y,dx,dy){
   }finally{await session.detach()}
 }
 
+// The Captain moves through world space. Measure him relative to the
+// painted DJ, independently of the camera's internal coordinates.
+async function position(page){
+  return page.evaluate(()=>{
+    const rect=document.querySelector('#captain').getBoundingClientRect();
+    const dj=document.querySelector('[data-sprite=dj]').getBoundingClientRect();
+    return rect.left+rect.width/2-dj.left-dj.width/2;
+  });
+}
+
 async function journey(page,mode,fromDJ,early=false){
   await openBay(page);
   const touch=mode==='touch';
@@ -47,7 +57,7 @@ async function journey(page,mode,fromDJ,early=false){
   const gate=page.getByRole('button',{name:/GARDEN|ENTER/i});
   const captain=page.getByRole('img',{name:/Captain/});
   const radio=page.getByRole('button',{name:/Open Freq/});
-  const x=async()=>Math.round((await captain.boundingBox()).x);
+  const x=async()=>Math.round(await position(page));
   const start=await x();
   const activate=async el=>{
     if(phone)return el.tap();
@@ -155,7 +165,7 @@ test('warm homepage matches checked-in entry, scripts and artwork',async({page})
   expect((await Promise.all(checks)).filter(Boolean)).toEqual([]);
   paths.clear();
   await page.reload({waitUntil:'networkidle'});
-  for(const path of ['index.html','bay.css','bay.js','scene.js','path.js','layout.js','studio.js',
+  for(const path of ['index.html','bay.css','bay.js','camera.js','scene.js','path.js','layout.js','studio.js',
     'captain.js','art/cells/bay.png','art/cells/captain.png']){
     expect(paths.has(path),path).toBeTruthy();
   }
@@ -182,7 +192,7 @@ test('free movement before the DJ, through scroll and reload',async({page,isMobi
   await openBay(page);
   const hero=page.getByRole('img',{name:/Captain/});
   const gate=page.getByRole('button',{name:/GARDEN|ENTER/});
-  const left=async()=>Math.round((await hero.boundingBox()).x);
+  const left=async()=>Math.round(await position(page));
   const center=await left();
   async function travel(origin,dragX){
     if(!isMobile)return page.keyboard.press(dragX<0?'ArrowRight':'ArrowLeft');
@@ -232,8 +242,7 @@ test('free movement before the DJ, through scroll and reload',async({page,isMobi
 test('desktop drag reverses finger motion while wheel keeps scroll direction',async({page,isMobile})=>{
   test.skip(isMobile,'Desktop mouse and trackpad contract');
   await openBay(page);
-  const hero=page.getByRole('img',{name:/Captain/});
-  const x=async()=>Math.round((await hero.boundingBox()).x);
+  const x=async()=>Math.round(await position(page));
   const start=await x();
   const {width,height}=page.viewportSize();
   async function drag(dx){
@@ -269,7 +278,9 @@ async function recordCaptain(page){
       let boots=0;
       for(let i=165*128*4;i<pixels.length;i+=4)
         boots=(Math.imul(boots,31)+pixels[i]+pixels[i+3])|0;
-      window.framesSeen.push({x:canvas.getBoundingClientRect().x,facing,boots});
+      const rect=canvas.getBoundingClientRect();
+      const dj=document.querySelector('[data-sprite=dj]').getBoundingClientRect();
+      window.framesSeen.push({x:rect.left+rect.width/2-dj.left-dj.width/2,facing,boots});
       requestAnimationFrame(sample);
     }
     sample();
@@ -292,7 +303,7 @@ for(const reduced of [false,true]){
       await page.mouse.up();
     }
     async function horizontal(sign){
-      const start=(await page.locator('#captain').boundingBox()).x;
+      const start=await position(page);
       await frames();
       await push(sign);
       await page.waitForTimeout(950);
@@ -343,3 +354,60 @@ for(const reduced of [false,true]){
     await vertical('Home');
   });
 }
+
+test('one centered camera carries sky, waves, both shores and objects',async({page,isMobile,browserName})=>{
+  await openBay(page);
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(()=>{
+    const selectors=['.ocean','.sky','.sunset','header','.north .terrain','.island .terrain',
+      '[data-sprite=pig]','[data-sprite=palm]','[data-sprite=dj]','#gate','#radio'];
+    const layers=selectors.map(s=>document.querySelector(s));
+    let baseline,dimensions;
+    window.cameraErrors=[];
+    function measure(){
+      const view=window.visualViewport;
+      const rect=document.querySelector('#captain').getBoundingClientRect();
+      const boxes=layers.map(el=>el.getBoundingClientRect());
+      const [water,,skyline,,intro,bay]=boxes;
+      const size=view.width+'x'+view.height;
+      if(dimensions!==size){baseline=boxes;dimensions=size}
+      const error=msg=>{if(window.cameraErrors.length<5)window.cameraErrors.push(msg)};
+      if(Math.abs(rect.left+rect.width/2-view.width/2)>1 ||
+         Math.abs(rect.top+rect.height/2-view.height/2)>1)error('off center');
+      if(water.left>0||water.right<view.width||water.top>0||water.bottom<view.height)
+        error('water coverage');
+      if(Math.abs(skyline.bottom-intro.top)>1||Math.abs(intro.bottom-bay.top)>1)
+        error('shore gap');
+      boxes.forEach((b,i)=>{
+        for(const axis of ['x','y']){
+          const drift=b[axis]-baseline[i][axis]-bay[axis]+baseline[5][axis];
+          if(Math.abs(drift)>1)error(selectors[i]+' drift '+axis+drift);
+        }
+      });
+      requestAnimationFrame(measure);
+    }
+    measure();
+  });
+  const dj=page.locator('[data-sprite=dj]');
+  const initial=await dj.boundingBox();
+  const touch=isMobile&&browserName==='chromium';
+  if(touch)await swipe(page,160,430,74,0);
+  else await page.keyboard.press('ArrowLeft');
+  await expect.poll(async()=>(await dj.boundingBox()).x).toBeGreaterThan(initial.x+10);
+  expect((await dj.boundingBox()).y).toBeCloseTo(initial.y,0);
+  if(touch)await swipe(page,220,610,0,-240);
+  else await page.keyboard.press('End');
+  await expect.poll(async()=>(await dj.boundingBox()).y).toBeLessThan(initial.y-80);
+  await page.waitForTimeout(1000);
+  const before=await dj.boundingBox();
+  if(touch)await swipe(page,205,430,-70,0);
+  else await page.keyboard.press('ArrowRight');
+  await expect.poll(async()=>(await dj.boundingBox()).x).toBeLessThan(before.x-10);
+  expect((await dj.boundingBox()).y).toBeCloseTo(before.y,0);
+  await page.setViewportSize(isMobile?{width:375,height:724}:{width:1130,height:640});
+  await page.waitForTimeout(800);
+  await page.keyboard.press('Home');
+  await expect(page.locator('aside')).toBeHidden();
+  await page.waitForTimeout(600);
+  expect(await page.evaluate(()=>window.cameraErrors)).toEqual([]);
+});
