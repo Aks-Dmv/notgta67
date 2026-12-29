@@ -18,7 +18,8 @@ const gate=document.querySelector<HTMLButtonElement>('#gate')!;
 const captain=document.querySelector<HTMLElement>('#captain')!;
 const hint=document.querySelector<HTMLOutputElement>('#directions')!;
 const across=new Crossing();
-let side=0;
+let side=0,previousX=0,previousY=0,stride=0;
+let landing=0,foot=0;
 function atSouthEnd(){return walk.position===count && !walk.moving}
 
 let frame=0,last=0,back=false;
@@ -34,11 +35,33 @@ function render(seconds=0){
   gate.setAttribute('aria-disabled',String(!ready));
   gate.querySelector('span')!.textContent=ready?'ENTER':'GARDEN';
   if(ready)hint.hidden=true;
-  if(across.moving)back=false;
-  if(walk.direction)back=walk.direction<0;
-  if(walk.moving)side=0;
-  if(across.direction)side=across.direction;
-  draw(step,back,bob,arm,settle,side,across.moving?Math.abs(x):0);
+  // Walk.direction is already zero on a one-frame landing. Use the actual
+  // displayed displacement, after collisions, even on the final frame.
+  const dx=x-previousX,dy=walk.position-previousY;
+  previousX=x;
+  previousY=walk.position;
+  if(dy){
+    back=dy<0;
+    side=0;
+  }
+  if(dx){
+    side=Math.sign(dx);
+    // A return trip keeps advancing the cycle instead of replaying it backwards.
+    stride+=Math.abs(dx);
+  }
+  // With reduced motion the whole step lands in one frame. Show a single
+  // alternating boot pose without introducing any camera motion or easing.
+  if(dx||dy)window.clearTimeout(landing);
+  if(dx && reduced.matches){
+    foot=1-foot;
+    draw(0,false,0,0,0,side,foot+.5);
+    landing=window.setTimeout(()=>draw(0,false,0,0,0,side,0),110);
+    stride=0;
+    return;
+  }
+  const walking=dx!==0 && across.moving;
+  draw(step,back,bob,arm,settle,side,walking?stride:0);
+  if(!walking)stride=0;
 }
 
 function tick(now:number){

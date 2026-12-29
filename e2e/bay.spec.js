@@ -251,3 +251,95 @@ test('desktop drag reverses finger motion while wheel keeps scroll direction',as
   await page.mouse.wheel(-120,0);
   await expect.poll(x).toBeLessThan(start-10);
 });
+
+// Read painted pixels after each browser frame. The side sprite has a cream
+// cheek on the facing side and a gold highlight on each moving boot.
+async function recordCaptain(page){
+  await page.evaluate(()=>{
+    const canvas=document.querySelector('#captain');
+    const ctx=canvas.getContext('2d');
+    window.framesSeen=[];
+    function sample(){
+      const pixels=ctx.getImageData(0,0,128,192).data;
+      function cheek(x){
+        const i=(102*128+x)*4;
+        return pixels[i]===255&&pixels[i+1]===224&&pixels[i+2]===170;
+      }
+      const facing=cheek(78)?1:cheek(49)?-1:0;
+      let boots=0;
+      for(let i=165*128*4;i<pixels.length;i+=4)
+        boots=(Math.imul(boots,31)+pixels[i]+pixels[i+3])|0;
+      window.framesSeen.push({x:canvas.getBoundingClientRect().x,facing,boots});
+      requestAnimationFrame(sample);
+    }
+    sample();
+  });
+}
+
+for(const reduced of [false,true]){
+  test('painted gait and facing '+(reduced?'reduced motion':'normal motion'),async({page,isMobile,browserName})=>{
+    await page.emulateMedia({reducedMotion:reduced?'reduce':'no-preference'});
+    await openBay(page);
+    await page.waitForLoadState('networkidle');
+    await recordCaptain(page);
+    const frames=()=>page.evaluate(()=>window.framesSeen.splice(0));
+    async function push(sign){
+      if(!isMobile)return page.keyboard.press(sign>0?'ArrowRight':'ArrowLeft');
+      if(browserName==='chromium')return swipe(page,195,422,-sign*70,1);
+      await page.mouse.move(195,422);
+      await page.mouse.down();
+      await page.mouse.move(195-sign*70,423,{steps:12});
+      await page.mouse.up();
+    }
+    async function horizontal(sign){
+      const start=(await page.locator('#captain').boundingBox()).x;
+      await frames();
+      await push(sign);
+      await page.waitForTimeout(950);
+      const seen=await frames();
+      const moving=seen.filter((f,i)=>sign*(f.x-(i?seen[i-1].x:start))>0.1);
+      expect(moving.length).toBeGreaterThan(0);
+      expect([...new Set(moving.map(f=>f.facing))]).toEqual([sign]);
+      expect(seen.at(-1).facing).toBe(sign);
+      if(reduced)expect(moving[0].boots).not.toBe(seen.at(-1).boots);
+      else expect(new Set(moving.map(f=>f.boots)).size).toBeGreaterThan(2);
+      expect(new Set(seen.slice(-3).map(f=>f.boots)).size).toBe(1);
+    }
+    async function vertical(key){
+      await frames();
+      await page.keyboard.press(key);
+      await page.waitForTimeout(1200);
+      const seen=await frames();
+      expect(seen.at(-1).facing).toBe(0);
+      if(!reduced)expect(new Set(seen.filter(f=>!f.facing).map(f=>f.boots)).size).toBeGreaterThan(2);
+    }
+    await horizontal(1);
+    await horizontal(-1);
+    if(!reduced && !(isMobile&&browserName==='webkit')){
+      await page.mouse.wheel(0,50);
+      await page.waitForTimeout(1000);
+      await horizontal(1);
+      await horizontal(-1);
+    }
+    await vertical('End');
+    await horizontal(-1);
+    await horizontal(1);
+    if(!reduced){
+      await frames();
+      await push(1);
+      await page.waitForTimeout(90);
+      await push(-1);
+      await page.waitForTimeout(900);
+      const samples=await frames();
+      const directions=new Set();
+      for(let i=1;i<samples.length;i++){
+        const dx=samples[i].x-samples[i-1].x;
+        if(Math.abs(dx)<0.15)continue;
+        expect(samples[i].facing).toBe(Math.sign(dx));
+        directions.add(Math.sign(dx));
+      }
+      expect(directions.size).toBe(2);
+    }
+    await vertical('Home');
+  });
+}

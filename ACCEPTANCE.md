@@ -140,3 +140,12 @@ Drag the ground on either axis. A finger or mouse drag left moves the Captain
 right, and dragging right moves him left. Arrow keys name the Captain's
 direction. Wheel events already carry scroll deltas, so positive deltaX travels
 right. Assert the Captain's screen coordinates after each physical gesture.
+
+## Visible walking cycle
+
+The browser suite reads the rendered Captain canvas at animation frames.
+It checks the cheek side against actual screen displacement, boot variation
+during steps and a stable pose at rest. Exercise both directions at spawn,
+on the path and by the DJ, including reversals and north/south travel.
+With reduced motion a discrete step shows one boot pose then plants both
+feet. Do not infer facing from the swipe direction or a movement flag.
