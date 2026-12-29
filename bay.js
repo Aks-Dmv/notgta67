@@ -108,7 +108,8 @@ main.addEventListener('pointerdown', e => {
 main.addEventListener('pointermove', e => {
     if (drag?.id !== e.pointerId)
         return;
-    const distance = drag.x - e.clientX;
+    // Drag the ground. A rightward finger motion travels west.
+    const distance = e.clientX - drag.x;
     if (!drag.locked) {
         if (Math.abs(distance) < 6)
             return;
@@ -148,7 +149,7 @@ gate.onclick = () => {
         location.assign('garden.html');
         return;
     }
-    const text = atSouthEnd() ? '← Swipe, drag or press ←' : 'Walk down to the barrier';
+    const text = atSouthEnd() ? 'Swipe right or press ←' : 'Walk down to the barrier';
     hint.dataset.text = text;
     hint.setAttribute('aria-label', text);
     hint.hidden = false;
