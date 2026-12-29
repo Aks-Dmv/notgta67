@@ -2,7 +2,7 @@ import { Walk } from './walk.js';
 // Left and right foot positions in 64px cells relative to the spawn column.
 // Trace the sand between rocks and scenery, including the painted west spur.
 const edges = [
-    [-2, 1], [-2, 1], [-2, 1], [-1, 1], [-1, 1], [-3, 2], [-3, 2]
+    [-1, 0.8], [-2, 1], [-1, 0.9], [-1, 1], [-1, 0.8], [-2, 1], [-3, 2]
 ];
 const origin = 3;
 function limit(x, row) {
@@ -25,7 +25,9 @@ export class Crossing {
     get target() { return this.axis.target - origin; }
     position(row) { return limit(this.axis.position - origin, row); }
     steer(delta, row) {
-        this.aim = limit(this.aim + delta, row);
+        // Target whole strides. Clip the rendered foot to the fractional sand edge.
+        const [min, max] = edges[row];
+        this.aim = Math.max(min, Math.min(Math.ceil(max), this.aim + delta));
         this.axis.scrollTo(origin + this.aim);
     }
     advance(ms, row) {

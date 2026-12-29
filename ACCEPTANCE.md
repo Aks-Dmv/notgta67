@@ -124,3 +124,14 @@ turn while the Captain is still approaching the last step.
 
 Desktop WebKit uses Option-Tab to include controls under default Safari
 keyboard preferences. Plain Tab alone is not a promised navigation mode.
+
+## Free movement
+
+Before any conversation or tap, move right from the solar panels and left
+from the Captain and DJ. Scroll while off center, then drag over the barrier
+and tap separately. Repeat horizontal movement after reload. Keyboard and
+mobile Chromium check a partial scroll. Playwright mobile WebKit uses End
+because its wheel input is unavailable. The native iPhone 17 probe also
+measures the Captain's screen position on both sides of spawn before scrolling.
+The sand edges in src/path.ts follow the original painting. Only entering
+the garden requires standing at the west end of the southern trail.
