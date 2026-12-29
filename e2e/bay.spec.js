@@ -155,7 +155,7 @@ test('warm homepage matches checked-in entry, scripts and artwork',async({page})
   expect((await Promise.all(checks)).filter(Boolean)).toEqual([]);
   paths.clear();
   await page.reload({waitUntil:'networkidle'});
-  for(const path of ['index.html','bay.css','bay.js','scene.js','layout.js','studio.js',
+  for(const path of ['index.html','bay.css','bay.js','scene.js','path.js','layout.js','studio.js',
     'captain.js','art/cells/bay.png','art/cells/captain.png']){
     expect(paths.has(path),path).toBeTruthy();
   }
@@ -176,4 +176,53 @@ test('touch turn immediately as the dispatch appears',async({page,browserName,is
   await expect(page.locator('aside')).toBeVisible();
   await swipe(page,195,422,-105,0);
   await expect(page.getByRole('button',{name:'ENTER'})).toBeEnabled();
+});
+
+test('free movement before the DJ, through scroll and reload',async({page,isMobile,browserName})=>{
+  await openBay(page);
+  const hero=page.getByRole('img',{name:/Captain/});
+  const gate=page.getByRole('button',{name:/GARDEN|ENTER/});
+  const left=async()=>Math.round((await hero.boundingBox()).x);
+  const center=await left();
+  async function travel(origin,sign){
+    if(!isMobile)return page.keyboard.press(sign>0?'ArrowRight':'ArrowLeft');
+    const box=await origin.boundingBox();
+    const x=box.x+box.width/2,y=box.y+box.height/2;
+    if(browserName==='chromium')return swipe(page,x,y,sign*35,1);
+    await page.mouse.move(x,y);
+    await page.mouse.down();
+    await page.mouse.move(x+sign*35,y+1,{steps:10});
+    await page.mouse.up();
+  }
+  const panel=page.locator('[data-sprite=solar]');
+  const dj=page.getByRole('button',{name:/Open Freq/});
+  await travel(panel,1);
+  await expect.poll(left).toBeGreaterThan(center+12);
+  await travel(hero,-1);
+  await expect.poll(left).toBe(center);
+  await travel(dj,-1);
+  await expect.poll(left).toBeLessThan(center-12);
+  await expect(page.locator('aside')).toBeHidden();
+  await expect(gate).toBeDisabled();
+  const y=async()=>Math.round((await dj.boundingBox()).y);
+  const top=await y();
+  // Mobile WebKit exposes neither wheel nor native swipe in Playwright.
+  if(browserName==='webkit'&&isMobile)await page.keyboard.press('End');
+  else await page.mouse.wheel(0,45);
+  await expect.poll(y).toBeLessThan(top-20);
+  if(!(browserName==='webkit'&&isMobile))await expect(page.locator('aside')).toBeHidden();
+  await travel(gate,1);
+  await expect.poll(left).toBe(center);
+  await expect(page.locator('#directions')).toBeHidden();
+  if(isMobile){
+    const b=await gate.boundingBox();
+    await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);
+    await expect(page.locator('#directions')).toBeVisible();
+  }
+  await page.reload({waitUntil:'networkidle'});
+  await travel(hero,-1);
+  await expect.poll(left).toBeLessThan(center-12);
+  await travel(hero,1);
+  await expect.poll(left).toBe(center);
+  await expect(gate).toBeDisabled();
 });

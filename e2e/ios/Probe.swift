@@ -20,6 +20,19 @@ final class Probe: XCTestCase {
             XCTAssertTrue(app.buttons[label].waitForExistence(timeout: 4))
         }
         shot("start")
+        let hero = app.images.matching(NSPredicate(format: "label CONTAINS %@", "Captain")).firstMatch
+        XCTAssertTrue(hero.waitForExistence(timeout: 4))
+        let start = hero.frame.midX
+        point(0.30, 0.45).press(forDuration: 0.08, thenDragTo: point(0.62, 0.45))
+        shot("spawnRight")
+        XCTAssertGreaterThan(hero.frame.midX, start + 10)
+        point(0.75, 0.43).press(forDuration: 0.08, thenDragTo: point(0.36, 0.43))
+        shot("spawnLeft")
+        XCTAssertLessThan(hero.frame.midX, start - 25)
+        expectGate("GARDEN")
+        point(0.30, 0.5).press(forDuration: 0.08, thenDragTo: point(0.475, 0.5))
+        shot("center")
+        XCTAssertEqual(hero.frame.midX, start, accuracy: 2)
         point(0.55, 0.69).press(forDuration: 0.06, thenDragTo: point(0.55, 0.3))
         shot("south")
         expectGate("GARDEN")

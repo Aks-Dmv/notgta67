@@ -5,6 +5,8 @@ import {draw} from './captain.js';
 import {start,finish} from './layout.js';
 import {Walk,destination} from './walk.js';
 
+import {Crossing} from './path.js';
+
 buildScene();
 const main=document.querySelector('main')!;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -15,41 +17,39 @@ const gait=new Gait(maxStride);
 const gate=document.querySelector<HTMLButtonElement>('#gate')!;
 const captain=document.querySelector<HTMLElement>('#captain')!;
 const hint=document.querySelector<HTMLOutputElement>('#directions')!;
-const west=new Walk(3);
-let aim=0,side=0;
-function atDJ(){return walk.position===count && !walk.moving}
-function approaching(){return walk.target===count}
-function onPath(){return west.position>0 || west.moving}
+const across=new Crossing();
+let side=0;
+function atSouthEnd(){return walk.position===count && !walk.moving}
 
 let frame=0,last=0,back=false;
 
 function render(seconds=0){
   main.style.setProperty('--travel',String(walk.position));
   main.dataset.step=String(walk.cell);
-  const speed=Math.abs(walk.velocity)+Math.abs(west.velocity);
-  const {step,bob,arm,settle}=gait.advance(seconds,speed,walk.position+west.position,walk.target+west.target);
-  captain.style.translate='calc(-1 * var(--cell) * '+west.position+') 0';
-  const ready=atDJ() && west.position===3 && !west.moving;
+  const x=across.position(walk.position);
+  const speed=Math.abs(walk.velocity)+Math.abs(across.velocity);
+  const {step,bob,arm,settle}=gait.advance(seconds,speed,walk.position+x,walk.target+across.target);
+  captain.style.translate='calc(var(--cell) * '+x+') 0';
+  const ready=atSouthEnd() && x===-3 && !across.moving;
   gate.setAttribute('aria-disabled',String(!ready));
   gate.querySelector('span')!.textContent=ready?'ENTER':'GARDEN';
   if(ready)hint.hidden=true;
-  if(onPath())back=false;
+  if(across.moving)back=false;
   if(walk.direction)back=walk.direction<0;
   if(walk.moving)side=0;
-  if(west.direction)side=-west.direction;
-  draw(step,back,bob,arm,settle,side,west.moving?west.position:0);
+  if(across.direction)side=across.direction;
+  draw(step,back,bob,arm,settle,side,across.moving?Math.abs(x):0);
 }
 
 function tick(now:number){
   const before=walk.cell;
   walk.advance(reduced.matches?Infinity:now-last);
-  if(atDJ())west.scrollTo(aim);
-  west.advance(reduced.matches?Infinity:now-last);
+  across.advance(reduced.matches?Infinity:now-last,walk.target);
   const seconds=Math.min(40,Math.max(0,now-last))/1000;
   last=now;
   if(before!==walk.cell)tune(start+walk.cell);
   render(seconds);
-  frame=walk.moving || west.moving ? requestAnimationFrame(tick):0;
+  frame=walk.moving || across.moving ? requestAnimationFrame(tick):0;
 }
 
 function scroll(){
@@ -57,18 +57,13 @@ function scroll(){
   // Safari's layout viewport can stay short when its toolbar retracts.
   const range=document.documentElement.scrollHeight-window.innerHeight;
   if(range<=0)return;
-  if(onPath()){
-    if(Math.abs(window.scrollY-range)>1)window.scrollTo(0,range);
-    return;
-  }
   hint.hidden=true;
   walk.scrollTo(destination(window.scrollY,range,count));
-  if(!approaching())aim=0;
   animate();
 }
 
 function animate(){
-  if(!frame && (walk.moving || west.moving)){
+  if(!frame && (walk.moving || across.moving)){
     last=performance.now();
     frame=requestAnimationFrame(tick);
   }
@@ -82,18 +77,13 @@ window.addEventListener('pageshow',scroll);
 scroll();
 
 function move(delta:number){
-  if(!approaching())return;
-  const next=Math.max(0,Math.min(3,aim+delta));
-  if(next===aim)return;
-  side=next>aim?-1:1;
-  aim=next;
+  across.steer(-delta,walk.target);
   hint.hidden=true;
-  if(atDJ())west.scrollTo(aim);
   animate();
 }
 
 window.addEventListener('keydown',e=>{
-  if(e.metaKey||e.altKey||e.ctrlKey||!approaching())return;
+  if(e.metaKey||e.altKey||e.ctrlKey)return;
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
     e.preventDefault();
     move(e.key==='ArrowLeft'?1:-1);
@@ -107,12 +97,14 @@ window.addEventListener('wheel',e=>{
   if(x && (e.shiftKey||Math.abs(x)>Math.abs(e.deltaY))){
     e.preventDefault();
     move(-x/(e.deltaMode===0?48:3));
-  }else if(onPath())e.preventDefault();
+  }
 },{passive:false});
 
+let suppressTap=false;
 let drag:{id:number,x:number,y:number,locked:boolean}|undefined;
 main.addEventListener('pointerdown',e=>{
-  if(!approaching()||!e.isPrimary||e.button!==0)return;
+  if(!e.isPrimary||e.button!==0)return;
+  suppressTap=false;
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,locked:false};
 });
 main.addEventListener('pointermove',e=>{
@@ -123,9 +115,10 @@ main.addEventListener('pointermove',e=>{
     if(Math.abs(e.clientY-drag.y)>Math.abs(distance)){drag=undefined;return}
     main.setPointerCapture(e.pointerId);
     drag.locked=true;
+    suppressTap=true;
   }
   drag.x=e.clientX;
-  move(distance/Math.max(24,captain.clientWidth/1.2));
+  move(distance/Math.max(35,captain.clientWidth/1.2));
 });
 function endDrag(e:PointerEvent){
   if(drag?.id===e.pointerId)drag=undefined;
@@ -138,12 +131,21 @@ main.addEventListener('lostpointercapture',e=>{
   if(e.target===main)endDrag(e);
 });
 
+// Some touch browsers synthesize a click after the drag ends.
+main.addEventListener('click',e=>{
+  if(suppressTap && e.detail>0){
+    e.preventDefault();
+    e.stopPropagation();
+    suppressTap=false;
+  }
+},true);
+
 gate.onclick=()=>{
   if(gate.getAttribute('aria-disabled')==='false'){
     location.assign('garden.html');
     return;
   }
-  const text=atDJ()?'← Swipe, drag or press ←':'Scroll down to the DJ first';
+  const text=atSouthEnd()?'← Swipe, drag or press ←':'Walk down to the barrier';
   hint.dataset.text=text;
   hint.setAttribute('aria-label',text);
   hint.hidden=false;
