@@ -1,9 +1,6 @@
-export default [{
-  files: ['bay.js','studio.js'],
-  languageOptions: { globals: {window:'readonly',document:'readonly'} },
-  rules: {
-    'no-undef':'error', 'no-unused-vars':'error', 'no-unreachable':'error',
-    'no-redeclare':'error', 'prefer-const':'error', 'eqeqeq':'error',
-    'complexity':['error',10], 'max-lines-per-function':['error',40]
-  }
-}];
+import ts from 'typescript-eslint';
+export default [
+  ...ts.configs.recommended,
+  {files:['src/**/*.ts','e2e/**/*.js','playwright.config.js'],
+   rules:{'eqeqeq':'error','no-unreachable':'error','prefer-const':'error','no-dupe-keys':'error'}}
+];

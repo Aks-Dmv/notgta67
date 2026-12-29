@@ -1,0 +1,13 @@
+{archiveVersion = 1; objectVersion = 56; objects = {
+A = {isa = PBXProject; buildConfigurationList = B; compatibilityVersion = "Xcode 14.0"; mainGroup = C; targets = (D,); };
+B = {isa = XCConfigurationList; buildConfigurations = (E,); defaultConfigurationName = Debug;};
+E = {isa = XCBuildConfiguration; name = Debug; buildSettings = { SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 18.0; SWIFT_VERSION = 5.0; };};
+C = {isa = PBXGroup; children = (F,G,); sourceTree = "<group>";};
+D = {isa = PBXNativeTarget; name = Probe; productName = Probe; productReference = G; productType = "com.apple.product-type.bundle.ui-testing"; buildConfigurationList = H; buildPhases = (I,); buildRules = (); dependencies = ();};
+F = {isa = PBXFileReference; path = Probe.swift; lastKnownFileType = sourcecode.swift; sourceTree = "<group>";};
+G = {isa = PBXFileReference; path = Probe.xctest; explicitFileType = wrapper.cfbundle; sourceTree = BUILT_PRODUCTS_DIR;};
+H = {isa = XCConfigurationList; buildConfigurations = (J,); defaultConfigurationName = Debug;};
+J = {isa = XCBuildConfiguration; name = Debug; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = com.local.notgta.probe; PRODUCT_NAME = Probe; GENERATE_INFOPLIST_FILE = YES; TARGETED_DEVICE_FAMILY = 1;};};
+I = {isa = PBXSourcesBuildPhase; files = (K,);};
+K = {isa = PBXBuildFile; fileRef = F;};
+}; rootObject = A;}

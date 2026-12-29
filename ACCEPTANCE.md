@@ -1,0 +1,104 @@
+# Bandit Bay release contract (proposed)
+
+Start with Node 24, npm and Python 3. Run `npm ci`, then
+`npx playwright install --with-deps chromium webkit` on Linux
+(omit --with-deps on Mac). Run `npm test` before changing the game.
+It serves the checked-in site at / on loopback. No build or deployment occurs.
+For a read-only comparison from the matching checkout, run
+`GAME_URL=https://www.notgta67.com/ npm test`. Use only controlled game origins.
+Review a failing trace locally with `npx playwright show-trace <trace.zip>`.
+Traces can contain page content. Do not publish them.
+
+## Required journeys
+
+- Start on the homepage. The barrier starts locked. Move down to Open Freq.
+  The dispatch appears without requesting speech. Walk west until the Captain
+  visibly moves and ENTER unlocks. Return east and check the gate locks again.
+- Go west again, activate ENTER, water all three plants, follow Back to Open Freq,
+  then travel north to the intro. No automatic speech on either arrival.
+- Both desktop engines use End, arrows, Tab, Enter and Home.
+  Chromium phone uses browser touch input via CDP and taps. WebKit phone
+  uses an iPhone 13 viewport, End/Home, mouse drags and touchscreen taps.
+  Playwright's WebKit touchscreen API only supports taps. A passing drag
+  cannot certify iOS gesture arbitration, native history or dynamic toolbars.
+- Phone journeys start horizontal movement over the DJ and over ground.
+  Separate early-turn probes start when the dispatch appears. Keep these
+  even when the settled journeys pass. Skips are for inapplicable engine/input
+  combinations only. No retries or expected failures.
+- Fail for page exceptions, console errors, failed requests, missing assets or
+  speech requests. Observe speech via a forwarding proxy. A warm reload compares
+  homepage response bytes (including versioned imports) with files on disk.
+  This cannot inspect an existing user's cache or simulate every prior release.
+
+## Supporting checks and review
+
+Run `npm run lint`, `npm run check` and `npm run parity` on a clean checkout.
+Parity rebuilds root JS, checks the diff against HEAD and checks tracked outputs.
+The existing 34 tests cover walk physics, gait, grid and sprite dimensions,
+terrain and radio range. They do not launch a browser. The old ad hoc scripts
+lived outside Git. Phone-sized mouse tests missed touch capture. Later CDP
+checks used Chromium only, replaced speech and checked internal step numbers.
+Neither established iPhone Safari behavior.
+
+The proposed workflow runs journeys and supporting checks independently.
+Before shipping, require both checks in branch protection and prevent direct
+Pages releases from bypassing review. The workflow alone does not configure
+these settings. No release on red or unexplained intermittent failures.
+
+## One physical iPhone calibration
+
+Use the affected iPhone in Safari on the normal homepage, first in its existing
+tab and then after a reload. Note iOS version, browser and whether portrait
+Safari or an embedded browser was used. Check the rocky island and silent DJ.
+Swipe left immediately when the dispatch appears, then repeat after stopping.
+Try starting on the DJ and open ground. Reverse right. Re-enter, tap the
+barrier, water a plant, return and scroll north. Note any history navigation,
+unexpected voice, missing art or the first gesture ignored. No account data,
+screen recording or full browsing logs needed.
+
+If reproducible, optionally connect that phone to a trusted Mac with Safari
+Web Inspector and inspect just the game tab. Check the loaded bay.js version,
+failed asset names and the pointerdown/move/cancel sequence. Keep cookies,
+headers and other tabs private. Turn the observed sequence into a regression
+test. Repeat physical checks for input/browser changes or unexplained failures,
+not for routine art or content updates.
+
+## Baseline findings on a6893b8
+
+The public homepage and warm reload matched the checkout in all four profiles.
+The local server can revalidate JS with HTTP 304. Accept this only after the
+cold load verified the same URL byte for byte. A body-read error fails separately
+from a content mismatch.
+
+WebKit desktop Tab did not focus ENTER in this environment. Keep the test red
+while checking browser keyboard preferences and the site's focus order.
+Early WebKit drags sometimes left the gate disabled. The dispatch appears before
+the walk finishes, while pointerdown requires a fully settled Captain.
+This is a candidate explanation to check on hardware, not a confirmed iOS cause.
+A fast initial keyboard run also left the garden before sprite requests completed.
+The normal route now checks loaded plants before returning. Fast exits during
+asset loading remain a separate exploratory case.
+
+## Native Safari regression
+
+Use an isolated iPhone 17 simulator in portrait with Safari onboarding complete.
+The probe captures only the simulator display. Do not use a personal Safari session.
+From e2e/ios with the simulator booted, open the test URL with
+`xcrun simctl openurl 'iPhone 17' http://127.0.0.1:4173/` while the local
+server is running. To verify a deployment use the public root instead.
+Then run:
+
+    xcodebuild -project Probe.xcodeproj -scheme Probe \
+      -destination 'platform=iOS Simulator,name=iPhone 17' \
+      -parallel-testing-enabled NO test
+
+Inspect the named XCTest screenshots alongside the button assertions.
+On iOS 27.3 (24C64), the former build scrolled to 76 px when Safari
+retracted the toolbar. The old denominator was 830 - 714 = 116 px,
+so the walk settled at 4/6. Both pointer sequences reached the page.
+The visible height was 754 px. The fix uses the visible viewport for
+scroll distance, reserves dynamic page height, and accepts the final
+turn while the Captain is still approaching the last step.
+
+Desktop WebKit uses Option-Tab to include controls under default Safari
+keyboard preferences. Plain Tab alone is not a promised navigation mode.

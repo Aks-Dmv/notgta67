@@ -1,0 +1,46 @@
+import XCTest
+
+// Start on the normal homepage in portrait Safari on an iPhone 17 simulator.
+final class Probe: XCTestCase {
+    func testTrip() {
+        continueAfterFailure = false
+        let app = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        app.activate()
+        func point(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate {
+            app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y))
+        }
+        func shot(_ name: String) {
+            sleep(1)
+            let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            attachment.name = name
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+        func expectGate(_ label: String) {
+            XCTAssertTrue(app.buttons[label].waitForExistence(timeout: 4))
+        }
+        shot("start")
+        point(0.55, 0.69).press(forDuration: 0.06, thenDragTo: point(0.55, 0.3))
+        shot("south")
+        expectGate("GARDEN")
+        point(0.55, 0.5).press(forDuration: 0.06, thenDragTo: point(0.22, 0.5))
+        shot("west")
+        expectGate("ENTER")
+        point(0.35, 0.5).press(forDuration: 0.06, thenDragTo: point(0.69, 0.5))
+        shot("east")
+        expectGate("GARDEN")
+        point(0.55, 0.55).press(forDuration: 0.08, thenDragTo: point(0.22, 0.55))
+        shot("djwest")
+        expectGate("ENTER")
+        app.buttons["ENTER"].tap()
+        shot("garden")
+        let back = app.links.matching(NSPredicate(format: "label CONTAINS %@", "Back to Open Freq")).firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 4))
+        back.tap()
+        shot("return")
+        expectGate("GARDEN")
+        point(0.55, 0.5).press(forDuration: 0.08, thenDragTo: point(0.22, 0.5))
+        shot("again")
+        expectGate("ENTER")
+    }
+}

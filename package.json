@@ -3,7 +3,19 @@
   "type": "module",
   "scripts": {
     "build": "tsc",
-    "check": "tsc --noEmit && node --test"
+    "check": "npm run typecheck && node --test tests/*.test.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src e2e/*.js playwright.config.js",
+    "parity": "npm run build && git diff --exit-code HEAD -- '*.js' && node e2e/parity.mjs",
+    "e2e": "playwright test",
+    "test": "npm run e2e",
+    "gate": "npm run lint && npm run check && npm run parity && node e2e/site.mjs && STAGED=1 GAME_URL= npm test",
+    "verify": "node e2e/site.mjs --verify"
   },
-  "devDependencies": { "typescript": "5.9.3" }
+  "devDependencies": {
+    "@playwright/test": "^1.61.1",
+    "eslint": "^9.39.5",
+    "typescript": "5.9.3",
+    "typescript-eslint": "^8.77.0"
+  }
 }
