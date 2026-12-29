@@ -72,8 +72,8 @@ Never put private content in this repository.
 Use the affected iPhone in Safari on the normal homepage, first in its existing
 tab and then after a reload. Note iOS version, browser and whether portrait
 Safari or an embedded browser was used. Check the rocky island and silent DJ.
-Swipe left immediately when the dispatch appears, then repeat after stopping.
-Try starting on the DJ and open ground. Reverse right. Re-enter, tap the
+Swipe right to move west immediately when the dispatch appears, then repeat after stopping.
+Try starting on the DJ and open ground. Swipe left to return east. Re-enter, tap the
 barrier, water a plant, return and scroll north. Note any history navigation,
 unexpected voice, missing art or the first gesture ignored. No account data,
 screen recording or full browsing logs needed.
@@ -135,3 +135,8 @@ because its wheel input is unavailable. The native iPhone 17 probe also
 measures the Captain's screen position on both sides of spawn before scrolling.
 The sand edges in src/path.ts follow the original painting. Only entering
 the garden requires standing at the west end of the southern trail.
+
+Drag the ground on either axis. A finger or mouse drag left moves the Captain
+right, and dragging right moves him left. Arrow keys name the Captain's
+direction. Wheel events already carry scroll deltas, so positive deltaX travels
+right. Assert the Captain's screen coordinates after each physical gesture.

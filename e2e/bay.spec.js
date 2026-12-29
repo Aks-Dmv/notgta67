@@ -76,7 +76,7 @@ async function journey(page,mode,fromDJ,early=false){
   await expect(radio).toHaveAttribute('aria-pressed','false');
   await expect(gate).toBeInViewport();
   async function move(left){
-    const sign=left?-1:1;
+    const dragX=left?105:-105;
     if(!phone){
       for(let i=0;i<3;i++)await page.keyboard.press(left?'ArrowLeft':'ArrowRight');
       return;
@@ -84,10 +84,10 @@ async function journey(page,mode,fromDJ,early=false){
     const box=await (fromDJ?radio:captain).boundingBox();
     const cx=fromDJ?box.x+box.width/2:page.viewportSize().width/2;
     const cy=box.y+box.height/2;
-    if(touch)return swipe(page,cx,cy,sign*105,2);
+    if(touch)return swipe(page,cx,cy,dragX,2);
     await page.mouse.move(cx,cy);
     await page.mouse.down();
-    await page.mouse.move(cx+sign*105,cy+2,{steps:14});
+    await page.mouse.move(cx+dragX,cy+2,{steps:14});
     await page.mouse.up();
   }
   await move(true);
@@ -174,7 +174,7 @@ test('touch turn immediately as the dispatch appears',async({page,browserName,is
   await openBay(page);
   await swipe(page,200,610,0,-240);
   await expect(page.locator('aside')).toBeVisible();
-  await swipe(page,195,422,-105,0);
+  await swipe(page,195,422,105,0);
   await expect(page.getByRole('button',{name:'ENTER'})).toBeEnabled();
 });
 
@@ -184,23 +184,25 @@ test('free movement before the DJ, through scroll and reload',async({page,isMobi
   const gate=page.getByRole('button',{name:/GARDEN|ENTER/});
   const left=async()=>Math.round((await hero.boundingBox()).x);
   const center=await left();
-  async function travel(origin,sign){
-    if(!isMobile)return page.keyboard.press(sign>0?'ArrowRight':'ArrowLeft');
+  async function travel(origin,dragX){
+    if(!isMobile)return page.keyboard.press(dragX<0?'ArrowRight':'ArrowLeft');
     const box=await origin.boundingBox();
     const x=box.x+box.width/2,y=box.y+box.height/2;
-    if(browserName==='chromium')return swipe(page,x,y,sign*35,1);
+    if(browserName==='chromium')return swipe(page,x,y,dragX,1);
     await page.mouse.move(x,y);
     await page.mouse.down();
-    await page.mouse.move(x+sign*35,y+1,{steps:10});
+    await page.mouse.move(x+dragX,y+1,{steps:10});
     await page.mouse.up();
   }
   const panel=page.locator('[data-sprite=solar]');
   const dj=page.getByRole('button',{name:/Open Freq/});
-  await travel(panel,1);
+  // Physical finger left on scenery moves the Captain right.
+  await travel(panel,-35);
   await expect.poll(left).toBeGreaterThan(center+12);
-  await travel(hero,-1);
+  await travel(hero,35);
   await expect.poll(left).toBe(center);
-  await travel(dj,-1);
+  // Physical finger right on the DJ moves the Captain left without a tap.
+  await travel(dj,35);
   await expect.poll(left).toBeLessThan(center-12);
   await expect(page.locator('aside')).toBeHidden();
   await expect(gate).toBeDisabled();
@@ -211,7 +213,7 @@ test('free movement before the DJ, through scroll and reload',async({page,isMobi
   else await page.mouse.wheel(0,45);
   await expect.poll(y).toBeLessThan(top-20);
   if(!(browserName==='webkit'&&isMobile))await expect(page.locator('aside')).toBeHidden();
-  await travel(gate,1);
+  await travel(gate,-35);
   await expect.poll(left).toBe(center);
   await expect(page.locator('#directions')).toBeHidden();
   if(isMobile){
@@ -220,9 +222,32 @@ test('free movement before the DJ, through scroll and reload',async({page,isMobi
     await expect(page.locator('#directions')).toBeVisible();
   }
   await page.reload({waitUntil:'networkidle'});
-  await travel(hero,-1);
+  await travel(hero,35);
   await expect.poll(left).toBeLessThan(center-12);
-  await travel(hero,1);
+  await travel(hero,-35);
   await expect.poll(left).toBe(center);
   await expect(gate).toBeDisabled();
+});
+
+test('desktop drag reverses finger motion while wheel keeps scroll direction',async({page,isMobile})=>{
+  test.skip(isMobile,'Desktop mouse and trackpad contract');
+  await openBay(page);
+  const hero=page.getByRole('img',{name:/Captain/});
+  const x=async()=>Math.round((await hero.boundingBox()).x);
+  const start=await x();
+  const {width,height}=page.viewportSize();
+  async function drag(dx){
+    await page.mouse.move(width/2,height/2);
+    await page.mouse.down();
+    await page.mouse.move(width/2+dx,height/2,{steps:10});
+    await page.mouse.up();
+  }
+  await drag(-90);
+  await expect.poll(x).toBeGreaterThan(start+10);
+  await drag(90);
+  await expect.poll(x).toBeLessThan(start-10);
+  await page.mouse.wheel(120,0);
+  await expect.poll(x).toBeGreaterThan(start+10);
+  await page.mouse.wheel(-120,0);
+  await expect.poll(x).toBeLessThan(start-10);
 });
