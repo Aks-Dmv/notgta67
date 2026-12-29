@@ -1,0 +1,18 @@
+.garden{--cell:min(4.6vw,4.6svh,56px);height:100svh;font-size:var(--cell);text-align:center}
+.garden section,.garden a{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+.garden section{bottom:calc(50% + 7em);color:#fff4cb;text-shadow:0 2px #112747}
+.garden h1{font-size:min(9vw,5svh);margin:0;text-shadow:0 3px #112747}
+.garden p{font-size:clamp(12px,2svh,17px);margin:4px 0}
+.garden a{top:calc(50% + 7em);font-size:inherit;background:none;border:0;padding:0;text-decoration:none}
+.garden a span{display:block;background:#ffcf36;border:3px solid #261d37;padding:10px;font-size:14px;box-shadow:0 4px #261d37}
+.garden button{position:absolute;font:inherit;width:2.6em;height:2.6em;min-width:44px;min-height:44px;transform:translate(-50%,-50%);background:radial-gradient(ellipse 48% 32% at 50% 66%,#753d35 80%,#452538 82% 95%,transparent 98%);border:0;cursor:pointer;padding:0}
+.garden button img{width:90%;filter:drop-shadow(0 2px #32183355)}
+.garden button[aria-pressed=false]::after{content:"";position:absolute;left:42%;top:-10%;width:.36em;height:.36em;transform:rotate(45deg);background:#73eeff;border:2px solid white;border-radius:0 70% 70%;box-shadow:1px 1px #18476b}
+.garden button:hover img,.garden button:focus-visible img{translate:0 -8%}
+@media(prefers-reduced-motion:no-preference){.garden{animation:arrive .45s ease-out}.garden button img{transition:translate .2s}@keyframes arrive{from{opacity:0}}}
+@media(max-height:540px){
+  .garden{--cell:min(4.6vw,3.7svh)}
+  .garden section{bottom:80%}
+  .garden a{top:80%}
+  .garden button{min-width:0;min-height:0}
+}
