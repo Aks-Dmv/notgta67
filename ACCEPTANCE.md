@@ -1,4 +1,4 @@
-# Bandit Bay release contract (proposed)
+# Bandit Bay release contract
 
 Start with Node 24, npm and Python 3. Run `npm ci`, then
 `npx playwright install --with-deps chromium webkit` on Linux
@@ -40,10 +40,32 @@ lived outside Git. Phone-sized mouse tests missed touch capture. Later CDP
 checks used Chromium only, replaced speech and checked internal step numbers.
 Neither established iPhone Safari behavior.
 
-The proposed workflow runs journeys and supporting checks independently.
-Before shipping, require both checks in branch protection and prevent direct
-Pages releases from bypassing review. The workflow alone does not configure
-these settings. No release on red or unexplained intermittent failures.
+## Release procedure
+
+Run `npm run gate` before pushing. It tests an allowlisted snapshot of HEAD.
+The staging server never serves the repo root during this gate. Keep work on
+a clean checkout. No secrets, logs, test traces or handoff files belong in dist.
+The Actions template at e2e/acceptance.yml.example is inactive. GitHub rejected
+workflow creation without workflow scope. Checks run on the maintainer machine.
+Do not assume a main push passed checks or that an example workflow runs.
+
+For the dedicated branch configuration, Pages serves gh-pages at / with the
+existing www.notgta67.com CNAME and enforced HTTPS. Main is source only.
+After pushing main, run `npm run release` with authenticated Git and gh.
+It gates the committed source again, builds a separate artifact commit, pushes
+it to a temporary candidate branch and posts game/acceptance to that exact SHA
+before fast-forwarding gh-pages. No force push. GitHub must require this status
+on gh-pages including admins. This is a trusted maintainer attestation, not an
+independent CI runner. A status writer could forge a check. A failed candidate
+may require cleanup before retrying. After Pages reports built, run
+`npm run verify` and `GAME_URL=https://www.notgta67.com/ npm test`.
+
+Rollback by reverting a faulty source change on main and running the release
+procedure. To undo the hosting migration, restore the previously tested main
+tree first, then select Pages → Deploy from branch → main / (root). Confirm
+www.notgta67.com, HTTPS enforcement, homepage, garden and deployment SHA.
+Switching to repository-root hosting exposes every public tracked file again.
+Never put private content in this repository.
 
 ## One physical iPhone calibration
 

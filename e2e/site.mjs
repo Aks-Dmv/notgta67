@@ -38,7 +38,7 @@ if(verify){
   }
 }else{
   writeFileSync(out+'/release.json',version);
-  if(existsSync('dist'))renameSync('dist',out+'-previous');
+  if(existsSync("dist"))renameSync("dist",out+"-previous");
   renameSync(out,'dist');
 }
 console.log(sha,files.length,'allowlisted files');

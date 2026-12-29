@@ -112,6 +112,10 @@ async function journey(page,mode,fromDJ,early=false){
     images.every(image=>image.complete&&image.naturalWidth>0))).toBe(true);
   await activate(page.getByRole('link',{name:/Back to Open Freq/}));
   await expect(page).toHaveURL(/\/#radio$/);
+  // Verify the return before reloading. An immediate reload cancels bay.png.
+  await expect(page.locator("aside")).toBeVisible();
+  await expect(radio).toBeInViewport();
+  await page.waitForLoadState("networkidle");
   await page.reload();
   await expect(page.locator('aside')).toBeVisible();
   await expect(radio).toBeInViewport();
