@@ -18,6 +18,7 @@ const hint=document.querySelector<HTMLOutputElement>('#directions')!;
 const west=new Walk(3);
 let aim=0,side=0;
 function atDJ(){return walk.position===count && !walk.moving}
+function approaching(){return walk.target===count}
 function onPath(){return west.position>0 || west.moving}
 
 let frame=0,last=0,back=false;
@@ -42,6 +43,7 @@ function render(seconds=0){
 function tick(now:number){
   const before=walk.cell;
   walk.advance(reduced.matches?Infinity:now-last);
+  if(atDJ())west.scrollTo(aim);
   west.advance(reduced.matches?Infinity:now-last);
   const seconds=Math.min(40,Math.max(0,now-last))/1000;
   last=now;
@@ -52,14 +54,16 @@ function tick(now:number){
 
 function scroll(){
 
-  const range=document.documentElement.scrollHeight-document.documentElement.clientHeight;
+  // Safari's layout viewport can stay short when its toolbar retracts.
+  const range=document.documentElement.scrollHeight-window.innerHeight;
   if(range<=0)return;
   if(onPath()){
-    if(window.scrollY!==range)window.scrollTo(0,range);
+    if(Math.abs(window.scrollY-range)>1)window.scrollTo(0,range);
     return;
   }
   hint.hidden=true;
   walk.scrollTo(destination(window.scrollY,range,count));
+  if(!approaching())aim=0;
   animate();
 }
 
@@ -78,18 +82,18 @@ window.addEventListener('pageshow',scroll);
 scroll();
 
 function move(delta:number){
-  if(!atDJ())return;
+  if(!approaching())return;
   const next=Math.max(0,Math.min(3,aim+delta));
   if(next===aim)return;
   side=next>aim?-1:1;
   aim=next;
   hint.hidden=true;
-  west.scrollTo(aim);
+  if(atDJ())west.scrollTo(aim);
   animate();
 }
 
 window.addEventListener('keydown',e=>{
-  if(e.metaKey||e.altKey||e.ctrlKey||!atDJ())return;
+  if(e.metaKey||e.altKey||e.ctrlKey||!approaching())return;
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
     e.preventDefault();
     move(e.key==='ArrowLeft'?1:-1);
@@ -106,16 +110,20 @@ window.addEventListener('wheel',e=>{
   }else if(onPath())e.preventDefault();
 },{passive:false});
 
-let drag:{id:number,x:number}|undefined;
+let drag:{id:number,x:number,y:number,locked:boolean}|undefined;
 main.addEventListener('pointerdown',e=>{
-  if(!atDJ()||!e.isPrimary||e.button!==0)return;
-  drag={id:e.pointerId,x:e.clientX};
+  if(!approaching()||!e.isPrimary||e.button!==0)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,locked:false};
 });
 main.addEventListener('pointermove',e=>{
   if(drag?.id!==e.pointerId)return;
   const distance=drag.x-e.clientX;
-  if(Math.abs(distance)<4)return;
-  main.setPointerCapture(e.pointerId);
+  if(!drag.locked){
+    if(Math.abs(distance)<6)return;
+    if(Math.abs(e.clientY-drag.y)>Math.abs(distance)){drag=undefined;return}
+    main.setPointerCapture(e.pointerId);
+    drag.locked=true;
+  }
   drag.x=e.clientX;
   move(distance/Math.max(24,captain.clientWidth/1.2));
 });
