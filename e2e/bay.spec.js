@@ -411,3 +411,48 @@ test('one centered camera carries sky, waves, both shores and objects',async({pa
   await page.waitForTimeout(600);
   expect(await page.evaluate(()=>window.cameraErrors)).toEqual([]);
 });
+
+test('scenery accelerates and glides to rest on both axes',async({page,isMobile,browserName})=>{
+  await openBay(page);
+  await page.waitForLoadState('networkidle');
+  for(const axis of ['top','left']){
+    const vertical=axis==='top';
+    const recording=page.evaluate(prop=>new Promise(resolve=>{
+      const landmark=document.querySelector('[data-sprite=dj]');
+      const samples=[];
+      function sample(t){
+        samples.push([t,landmark.getBoundingClientRect()[prop]]);
+        if(t-samples[0][0]<1550)requestAnimationFrame(sample);
+        else resolve(samples);
+      }
+      requestAnimationFrame(sample);
+    }),axis);
+    await page.waitForTimeout(100);
+    if(isMobile && browserName==='chromium'){
+      if(vertical)await swipe(page,200,610,0,-240);
+      else await swipe(page,65,470,240,0);
+    }else if(vertical)await page.keyboard.press('End');
+    else if(isMobile){
+      await page.mouse.move(65,470);
+      await page.mouse.down();
+      await page.mouse.move(305,470,{steps:10});
+      await page.mouse.up();
+    }else for(let i=0;i<3;i++)await page.keyboard.press('ArrowLeft');
+    const frames=await recording;
+    const distance=(frames.at(-1)[1]-frames[0][1])*(vertical?-1:1);
+    expect(distance).toBeGreaterThan(45);
+    const speeds=frames.slice(1).map(([t,p],i)=>
+      (p-frames[i][1])*(vertical?-1:1)/(t-frames[i][0]));
+    const peak=Math.max(...speeds);
+    const moving=speeds.filter(v=>v>.002);
+    const onset=speeds.findIndex(v=>v>.002);
+    const launch=speeds.slice(onset,onset+3).reduce((a,b)=>a+b)/3;
+    console.log('launch ratio',launch/peak);
+    console.log(axis,'px/ms start peak tail',...[moving[0],peak,moving.at(-1)].map(v=>v.toFixed(3)));
+    expect(moving.length).toBeGreaterThan(10);
+    expect(Math.min(...speeds)).toBeGreaterThan(-.01);
+    expect(launch).toBeLessThan(peak*.55);
+    expect(moving.at(-1)).toBeLessThan(peak*.1);
+    expect(speeds.slice(-4).every(v=>v===0)).toBe(true);
+  }
+});

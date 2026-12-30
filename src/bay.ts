@@ -20,27 +20,46 @@ const gate=document.querySelector<HTMLButtonElement>('#gate')!;
 const captain=document.querySelector<HTMLElement>('#captain')!;
 const hint=document.querySelector<HTMLOutputElement>('#directions')!;
 const across=new Crossing();
+// Walk predicts a landing from the raw flick. Follow its continuous route
+// with critically damped motion so an impulse cannot jump the painted speed.
+class Travel {
+  position=0;
+  velocity=0;
+  follow(goal:number,dt:number){
+    const rate=19;
+    const gap=this.position-goal;
+    const impulse=(this.velocity+rate*gap)*dt;
+    const decay=Math.exp(-rate*dt);
+    this.position=goal+(gap+impulse)*decay;
+    this.velocity=(this.velocity-rate*impulse)*decay;
+    if(reduced.matches || (Math.abs(this.position-goal)<.001 && Math.abs(this.velocity)<.015)){
+      this.position=goal;
+      this.velocity=0;
+    }
+  }
+}
+const east=new Travel(),south=new Travel();
 let side=0,previousX=0,previousY=0,stride=0;
 let landing=0,foot=0;
-function atSouthEnd(){return walk.position===count && !walk.moving}
+function atSouthEnd(){return south.position===count && !walk.moving}
 
 let frame=0,last=0,back=false;
 
 function render(seconds=0){
-  main.dataset.step=String(walk.cell);
-  const x=across.position(walk.position);
-  const speed=Math.abs(walk.velocity)+Math.abs(across.velocity);
-  const {step,bob,arm,settle}=gait.advance(seconds,speed,walk.position+x,walk.target+across.target);
-  camera.follow(x,walk.position);
+  main.dataset.step=String(Math.round(south.position));
+  const x=east.position;
+  const speed=Math.abs(south.velocity)+Math.abs(east.velocity);
+  const {step,bob,arm,settle}=gait.advance(seconds,speed,south.position+x,walk.target+across.target);
+  camera.follow(x,south.position);
   const ready=atSouthEnd() && x===-3 && !across.moving;
   gate.setAttribute('aria-disabled',String(!ready));
   gate.querySelector('span')!.textContent=ready?'ENTER':'GARDEN';
   if(ready)hint.hidden=true;
   // Walk.direction is already zero on a one-frame landing. Use the actual
   // displayed displacement, after collisions, even on the final frame.
-  const dx=x-previousX,dy=walk.position-previousY;
+  const dx=x-previousX,dy=south.position-previousY;
   previousX=x;
-  previousY=walk.position;
+  previousY=south.position;
   if(dy){
     back=dy<0;
     side=0;
@@ -60,20 +79,29 @@ function render(seconds=0){
     stride=0;
     return;
   }
-  const walking=dx!==0 && across.moving;
+  const walking=dx!==0 && east.velocity!==0;
   draw(step,back,bob,arm,settle,side,walking?stride:0);
   if(!walking)stride=0;
 }
 
 function tick(now:number){
-  const before=walk.cell;
-  walk.advance(reduced.matches?Infinity:now-last);
-  across.advance(reduced.matches?Infinity:now-last,walk.target);
+  const before=Math.round(south.position);
+  const ms=reduced.matches?Infinity:now-last;
   const seconds=Math.min(40,Math.max(0,now-last))/1000;
   last=now;
-  if(before!==walk.cell)tune(start+walk.cell);
+  // Finish the active axis before taking a buffered turn.
+  if(east.velocity || (!walk.moving && !south.velocity)){
+    across.advance(ms,walk.cell);
+    east.follow(across.position(walk.position),seconds);
+  }else{
+    walk.advance(ms);
+    south.follow(walk.position,seconds);
+    east.position=across.position(south.position);
+  }
+  const row=Math.round(south.position);
+  if(before!==row)tune(start+row);
   render(seconds);
-  frame=walk.moving || across.moving ? requestAnimationFrame(tick):0;
+  frame=walk.moving || across.moving || east.velocity || south.velocity ? requestAnimationFrame(tick):0;
 }
 
 function scroll(){
