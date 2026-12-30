@@ -84,19 +84,33 @@ function render(seconds=0){
   if(!walking)stride=0;
 }
 
+// A narrower stretch may require a sideways correction before going north.
+// Keep the current column when the path widens. Never slide diagonally.
+let turnColumn=0;
+function clearColumn(){
+  let column=across.position(south.position);
+  for(let row=Math.floor(Math.min(south.position,walk.target));
+      row<=Math.ceil(Math.max(south.position,walk.target));row++){
+    const clipped=across.position(row);
+    if(Math.abs(clipped)<Math.abs(column))column=clipped;
+  }
+  return column;
+}
+
 function tick(now:number){
   const before=Math.round(south.position);
   const ms=reduced.matches?Infinity:now-last;
   const seconds=Math.min(40,Math.max(0,now-last))/1000;
   last=now;
   // Finish the active axis before taking a buffered turn.
-  if(east.velocity || (!walk.moving && !south.velocity)){
+  if(!walk.moving && !south.velocity){
     across.advance(ms,walk.cell);
     east.follow(across.position(walk.position),seconds);
+  }else if(turnColumn!==east.position || east.velocity){
+    east.follow(turnColumn,seconds);
   }else{
     walk.advance(ms);
     south.follow(walk.position,seconds);
-    east.position=across.position(south.position);
   }
   const row=Math.round(south.position);
   if(before!==row)tune(start+row);
@@ -111,6 +125,8 @@ function scroll(){
   if(range<=0)return;
   hint.hidden=true;
   walk.scrollTo(destination(window.scrollY,range,count));
+  turnColumn=clearColumn();
+  if(!across.moving)across.steer(0,walk.target);
   animate();
 }
 

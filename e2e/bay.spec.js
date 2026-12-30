@@ -447,12 +447,13 @@ test('scenery accelerates and glides to rest on both axes',async({page,isMobile,
     const moving=speeds.filter(v=>v>.002);
     const onset=speeds.findIndex(v=>v>.002);
     const launch=speeds.slice(onset,onset+3).reduce((a,b)=>a+b)/3;
-    console.log('launch ratio',launch/peak);
+    console.log(axis,'launch ratio',launch/peak);
     console.log(axis,'px/ms start peak tail',...[moving[0],peak,moving.at(-1)].map(v=>v.toFixed(3)));
     expect(moving.length).toBeGreaterThan(10);
     expect(Math.min(...speeds)).toBeGreaterThan(-.01);
     expect(launch).toBeLessThan(peak*.55);
     expect(moving.at(-1)).toBeLessThan(peak*.1);
+    expect(speeds.filter(v=>v>peak*.1 && v<peak*.8).length).toBeGreaterThan(3);
     expect(speeds.slice(-4).every(v=>v===0)).toBe(true);
   }
 });
